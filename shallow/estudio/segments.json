@@ -20,7 +20,8 @@
       "part": "Violín I",
       "notes": [
         "Digitaciones de estudio y cambios entre I y III posición. Se conserva el dedo 1 del si y la indicación de III en el la de la escala del compás 66.",
-        "Los tres vídeos resaltan el compás activo. El PDF de la partitura general anotada está disponible al elegir la tercera variante."
+        "Los tres vídeos resaltan el compás activo. El PDF de la partitura general anotada está disponible al elegir la tercera variante.",
+        "Violín I, cc. 34–36: si–la ligado en el 34, arco abajo en el si del 35 y compás 36 sin cambios. Partichela, PDF del cuarteto y vídeo solista actualizados; las otras pistas de vídeo conservan su edición anterior."
       ],
       "meter": "4/4",
       "tempo": {
@@ -57,7 +58,7 @@
           }
         }
       ],
-      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/2a00a56eacb0fe05d1e2da2083c6be27eba15cf5/shallow/"
+      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/63495944f6a05b5d18bd047963035d5719f76304/shallow/"
     },
     {
       "id": "c001-c083-violin-ii",
