@@ -57,8 +57,8 @@ violinUnoEstudio = \absolute {
   si'2-1 la'4-0 si'4-1~ | % 31
   si'2 si2-\tweak color #blue -2 | % 32
   sol'1-\tweak color #blue -3 | % 33
-  si'2-\tweak color #blue -1 la'2-0 | % 34
-  si'2-1 re'4.-\tweak color #blue -0 sol'8-3~ | % 35
+  si'2-\tweak color #blue -1( la'2-0) | % 34
+  si'2-1\downbow re'4.-\tweak color #blue -0 sol'8-3~ | % 35
   sol'2 sol'2-3 | % 36
 
   \barNumberCheck #37

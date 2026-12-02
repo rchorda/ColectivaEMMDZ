@@ -68,8 +68,8 @@ violinUno = \absolute {
   si'2 la'4 si'4~ | % 31
   si'2 si2 | % 32
   sol'1 | % 33
-  si'2 la'2 | % 34
-  si'2 re'4. sol'8~ | % 35
+  si'2( la'2) | % 34
+  si'2\downbow re'4. sol'8~ | % 35
   sol'2 sol'2 | % 36
 
   \barNumberCheck #37
