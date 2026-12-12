@@ -12,6 +12,11 @@ en `skills/notacion-lilypond.md` desde la raíz del repositorio.
 
 ## Identificar las fuentes y la versión de trabajo
 
+Archiva las imágenes recibidas con `guardar_referencia.py` antes del cotejo.
+Sigue [Imágenes de referencia](../../README.md#imágenes-de-referencia) para
+identificar la edición, registrar los compases e incluir el material en la web.
+Consulta también las imágenes ya archivadas al retomar una revisión.
+
 - Lee el README y las instrucciones del proyecto. Localiza el `.ly` principal,
   sus inclusiones, las imágenes y las salidas actuales. Inspecciona el estado
   de trabajo antes de editar; conserva cambios ajenos y variantes existentes.

@@ -120,6 +120,42 @@ Ejemplo de petición:
 > primero notas y duraciones, después anotaciones a lápiz. Indica las dudas,
 > conserva los bloques musicales y actualiza LilyPond, PDF, MIDI, WAV y MP4.
 
+### Imágenes de referencia
+
+Conservamos las fotos y los escaneos recibidos para cada edición. Desde la raíz:
+
+```bash
+python3 guardar_referencia.py intermezzo/intermezzo.ly /ruta/a/la/foto.jpg \
+  --titulo "Detalle de la marca 49" --parte "Violín I" --compases "17 y 19"
+```
+
+Indica la fuente principal a la que corresponde la imagen. Se puede archivar
+antes de escribir el primer compás de una transcripción. Título, parte y
+compases son opcionales. Usa la numeración de la edición y menciona en el título
+cualquier desfase con la foto. El original se conserva byte por byte en
+`<obra>/referencias/<nombre-de-la-fuente>/`, con su nombre de origen, fecha de
+alta y huella SHA-256 en `indice.json`. Dos fotos diferentes con el mismo
+nombre se conservan por separado. Repetir el comando para la misma foto permite
+completar sus datos. Incluye la carpeta y el índice en Git con la obra.
+
+El comando usa Python 3, ImageMagick 7 (`magick`) y Poppler para los PDF.
+Admite JPEG, PNG, WebP, HEIC, TIFF y PDF. La web muestra el PDF original completo
+con una miniatura de su primera página. Para fotografías genera una miniatura
+y una copia a resolución completa orientada para lectura, sin metadatos de cámara.
+En imágenes de varias tomas usa la primera para la vista web y archiva el fichero entero.
+
+La importación habitual incorpora las referencias. Para una obra que ya está
+en el catálogo, también puedes sincronizar únicamente las imágenes:
+
+```bash
+cd sites/entre-cuerdas
+python3 scripts/sync-library.py --work intermezzo --solo-referencias
+```
+
+Publica la actualización en el sitio existente. Las imágenes se consultan en
+**Referencias** dentro de la ficha y, desde los ejercicios, mediante el enlace
+**Imágenes de referencia**.
+
 Para revisar una fuente existente:
 
 > Usa $lilypond-transcripcion para revisar verano/verano.ly con estas nuevas
@@ -156,7 +192,8 @@ Las dos skills se descubren desde la raíz del checkout, tanto en el Mac como
 en Codex Cloud. Sus instrucciones y referencias están en el repositorio.
 En Cloud, comprueba los binarios de renderizado en una tarea del entorno
 publicado. Si faltan, instálalos y prueba el flujo en la edición del entorno
-antes de republicarlo. Adjunta al chat de Cloud las fotos que quieras cotejar.
+antes de republicarlo. En Cloud puedes cotejar las referencias versionadas
+con la obra y adjuntar nuevas imágenes al chat para archivarlas.
 
 [Celtic Carol completo a negra con puntillo = 60, 90 y 120](celtic_carol/estudio/completa/README.md).
 

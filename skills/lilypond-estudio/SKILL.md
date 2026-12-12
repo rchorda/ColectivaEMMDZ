@@ -12,6 +12,10 @@ en `skills/notacion-lilypond.md` desde la raíz del repositorio.
 
 ## Fuente y selección
 
+Consulta las imágenes archivadas de la obra si necesitas comprobar un pasaje.
+Cuando recibas nuevas imágenes para el estudio, consérvalas y añádelas al
+material de la edición según [Imágenes de referencia](../../README.md#imágenes-de-referencia).
+
 - Localiza la raíz del proyecto y lee su README y las instrucciones aplicables.
   En ColectivaEMMDZ reutiliza `render_lib.sh`, `render_wav.sh` y `render_mp4.sh`.
 - Inspecciona el `.ly`, sus inclusiones y las voces de tempo/MIDI. La selección
