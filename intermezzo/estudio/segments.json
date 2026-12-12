@@ -16,9 +16,10 @@
       "preparation": "El vídeo comienza con los cuatro compases de introducción de la partitura.",
       "notes": [
         "El recuadro amarillo sigue el compás activo desde la introducción. El intervalo 1–48 conserva la numeración de la transcripción.",
-        "El esquema recoge las cifras escritas y propone posiciones a partir de ellas. El Si natural tiene una referencia en tercera posición."
+        "El esquema recoge las cifras escritas y propone posiciones a partir de ellas. El Si natural tiene una referencia en tercera posición.",
+        "En los compases 17 y 19, contando la introducción, toca mi, silencio, do, si natural, la y mi, todo en corcheas. El do está por encima del si."
       ],
-      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/67f387baa6a21bb902283ef58bc5e196abd04a1f/intermezzo/",
+      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/b4a323175d54e03874573a14d7ca1f211127b3c2/intermezzo/",
       "files": {
         "pdf": "intermezzo-estudio-72.pdf",
         "source": "intermezzo-estudio-72.ly",
