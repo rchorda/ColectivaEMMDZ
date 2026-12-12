@@ -41,9 +41,9 @@ violin = \absolute {
   re''4\upbow-1_\markup { \italic "dolciss." }( mi'' \acciaccatura { sol''8 } fa''4->) | % 12
   % Compases 17 y 19 desde la introducción: una voz y si natural, según el original anotado.
   \mark \markup { \box "49" }
-  mi''8-4 r8 do'''8( si''! la'' mi'') | \break % 13
+  mi''8 r8 do'''8( si''! la'' mi'') | \break % 13
   re''4\upbow( mi'' \acciaccatura { sol''8 } fa''4->) | % 14
-  mi''8-4 r8 do'''8( si''! la'' mi'') | % 15
+  mi''8 r8 do'''8( si''! la'' mi'') | % 15
   mi''4\<( do''' mi'')\! | % 16
   mi''8\downbow( re'') si''!8\upbow la'' sol''( re'') | % 17
   fa''8\pp\downbow( la') mi''4.( re''8) | % 18
@@ -66,17 +66,18 @@ violin = \absolute {
   fa'''4.\f fa'''8\>( mi''' re''') | % 33
   la''4\downbow-1 do'''\upbow-3( mi''\!) | % 34
   fa''4.\p-1 fa'''8\<-4-> fa'''-> fa'''-> | % 35
-  fa'''4.\f-> fa'''8-> fa'''-> fa'''-> | % 36
-  fa'''4.\f-> fa'''8\>( mi''' re''') | \break % 37
+  fa'''4.\f-> \once \override BreathingSign.extra-offset = #'(0 . 4) \breathe fa'''8-> fa'''-> fa'''-> | % 36
+  fa'''4.\f-> \once \override BreathingSign.extra-offset = #'(0 . 4) \breathe fa'''8\>( mi''' re''') | \break % 37
   la''4\downbow-1 do'''\upbow-3( mi''\!) | % 38
   fa''4.\p-1 fa'''8\<-4-> fa'''-> fa'''-> | % 39
-  fa'''4.-> fa'''8-> fa'''-> fa'''-> | % 40
-  fa'''4.\f fa'''8( mi''' re''') | % 41
+  fa'''4.\f-> \once \override BreathingSign.extra-offset = #'(0 . 4) \breathe fa'''8-> fa'''-> fa'''-> | % 40
+  fa'''4.\f \once \override BreathingSign.extra-offset = #'(0 . 4) \breathe fa'''8( mi''' re''') | % 41
   la''4\downbow do'''\upbow( mi'') | \break % 42
   fa''4. mi''8\p\upbow( fa'' sol'') | % 43
   la''4.\>_\markup { \italic "dim." }( fa''8 la'' re''') | % 44
-  re'''4.-2_\markup { \italic "sempre" } sib''8-4( re''' fa'''-2) | % 45
-  la'''2.-4^\markup { \small "LA" }\! | % 46
+  % C. 49 de la edición: respiración a lápiz tras el re, confirmada por Ramón.
+  re'''4.-2_\markup { \italic "sempre" } \once \override BreathingSign.extra-offset = #'(0 . 3) \breathe sib''8-4( re''' fa'''-2) | % 45
+  la'''2.-4^\markup { \small "LA" }\! ~ | % 46
   la'''2.\ppp ~ | % 47
   la'''8 r8 r4\fermata r4 \bar "|." % 48
 }
