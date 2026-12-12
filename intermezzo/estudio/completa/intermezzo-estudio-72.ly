@@ -49,19 +49,11 @@ violin = \absolute {
   fa''16\pp\>( mi'' sol'' la') mi''4.\upbow( re''8)\! | % 10
   do''2-4 ~ do''8 r8 | % 11
   re''4\upbow-1_\markup { \italic "dolciss." }( mi'' \acciaccatura { sol''8 } fa''4->) | % 12
-  % Segunda voz dictada por el usuario: el si sigue la armadura.
+  % Compases 17 y 19 desde la introducción: una voz y si natural, según el original anotado.
   \mark \markup { \box "49" }
-  <<
-    { \voiceOne do'''4( r8 sib''8 la'' mi'') }
-    \\
-    { \voiceTwo mi''2.-4 }
-  >> \oneVoice | \break % 13
+  mi''8-4 r8 do'''8( si''! la'' mi'') | \break % 13
   re''4\upbow( mi'' \acciaccatura { sol''8 } fa''4->) | % 14
-  <<
-    { \voiceOne do'''4( r8 sib''8 la'' mi'') }
-    \\
-    { \voiceTwo mi''2.-4 }
-  >> \oneVoice | % 15
+  mi''8-4 r8 do'''8( si''! la'' mi'') | % 15
   mi''4\<( do''' mi'')\! | % 16
   mi''8\downbow( re'') si''!8\upbow la'' sol''( re'') | % 17
   fa''8\pp\downbow( la') mi''4.( re''8) | % 18
