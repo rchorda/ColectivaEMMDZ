@@ -2,6 +2,21 @@
 
 Parte de Violín I con cuatro compases de introducción y los 48 compases de la transcripción. El recuadro amarillo sigue el compás activo desde la introducción.
 
+### Lectura anticipada
+
+| Edición | Negra por minuto | Dos líneas | Cuatro líneas |
+| --- | ---: | --- | --- |
+| General | 72 | [MP4](../../out/intermezzo-2-lineas.mp4) | [MP4](../../out/intermezzo-4-lineas.mp4) |
+| Estudio | 36 | [MP4](intermezzo-estudio-36-2-lineas.mp4) | [MP4](intermezzo-estudio-36-4-lineas.mp4) |
+| Estudio | 54 | [MP4](intermezzo-estudio-54-2-lineas.mp4) | [MP4](intermezzo-estudio-54-4-lineas.mp4) |
+| Estudio | 72 | [MP4](intermezzo-estudio-72-2-lineas.mp4) | [MP4](intermezzo-estudio-72-4-lineas.mp4) |
+
+El contador de la izquierda incluye los cuatro compases de introducción. A partir del primer fa del original, el contador central indica la numeración de la transcripción. La versión de estudio incorpora las miniaturas de posición.
+
+Desde la raíz, `python3 intermezzo/video_lectura.py` regenera las ocho versiones. La hoja temporal deja espacio entre los sistemas para separar las digitaciones y las dinámicas. Los PDF y los vídeos de página completa se conservan.
+
+### Página completa
+
 | Negra por minuto | Proporción | Partitura | Vídeo |
 | ---: | ---: | --- | --- |
 | 36 | 50 % | [PDF](intermezzo-estudio-36.pdf) | [MP4](intermezzo-estudio-36.mp4) |

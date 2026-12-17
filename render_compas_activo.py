@@ -240,7 +240,7 @@ def segment_layout(source, svg_pages):
 
 
 def render_video(work, source, pdf, midi, audio, output, *, segment=False, playback=None,
-                 book=None, staves=1, include_dir=None, lines=2):
+                 book=None, staves=1, include_dir=None, lines=2, intermezzo_part=None):
     """Graba los resaltados en orden musical. playback termina en (None, negra_final)."""
     events, tempos = midi_events(midi)
     if not tempos or tempos[0][0] != 0:
@@ -255,7 +255,7 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
         if include_dir:
             includes.extend(["-I", include_dir])
         run("lilypond", *includes, "-dbackend=svg", "-dno-point-and-click", "-o", folder / "mapa", source)
-        alternating = work == "verano" and not segment and not explicit_playback and staves == 1
+        alternating = (work == "verano" or intermezzo_part) and not segment and not explicit_playback and staves == 1
         dpi = "288" if alternating else "200"
         run("pdftoppm", "-r", dpi, "-png", pdf, folder / "pagina")
         pdf_pages = sorted(folder.glob("pagina-*.png"))
@@ -290,7 +290,12 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
         if not 0 <= score_end - last_event < 6 or not 0 < duration - score_end < 8:
             raise ValueError(f"El audio y el mapa de compases no coinciden para {source.name}")
 
-        if alternating:
+        if intermezzo_part:
+            from render_doble_sistema import intermezzo_frames
+            frame_files = intermezzo_frames(folder, pdf_pages[0], svg_pages[0], layout[0],
+                                            round(60_000_000 / tempos[0][1]), lines,
+                                            intermezzo_part == 'general')
+        elif alternating:
             from render_doble_sistema import verano_frames
             bpm = round(60_000_000 / tempos[0][1])
             frame_files = verano_frames(folder, pdf_pages, svg_pages, layout, MULTIRESTS[work], bpm, lines)
