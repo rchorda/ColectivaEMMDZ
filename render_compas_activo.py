@@ -240,7 +240,7 @@ def segment_layout(source, svg_pages):
 
 
 def render_video(work, source, pdf, midi, audio, output, *, segment=False, playback=None,
-                 book=None, staves=1, include_dir=None):
+                 book=None, staves=1, include_dir=None, lines=2):
     """Graba los resaltados en orden musical. playback termina en (None, negra_final)."""
     events, tempos = midi_events(midi)
     if not tempos or tempos[0][0] != 0:
@@ -293,7 +293,7 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
         if alternating:
             from render_doble_sistema import verano_frames
             bpm = round(60_000_000 / tempos[0][1])
-            frame_files = verano_frames(folder, pdf_pages, svg_pages, layout, MULTIRESTS[work], bpm)
+            frame_files = verano_frames(folder, pdf_pages, svg_pages, layout, MULTIRESTS[work], bpm, lines)
         else:
             frame_files = {}
             for image_path, svg, systems in zip(pdf_pages, svg_pages, layout):
@@ -320,6 +320,7 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
             "-i", audio, "-map", "0:v:0", "-map", "1:a:0",
             "-vf", f"fps={24 if alternating else FPS},crop=trunc(iw/2)*2:trunc(ih/2)*2",
             "-t", str(duration), "-c:v", "libx264", "-preset", "veryfast", "-threads", "4",
+            *(["-crf", "15"] if lines == 4 else []),
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", staged)
         metadata = json.loads(run("ffprobe", "-v", "error", "-show_entries",
                                   "stream=codec_type,duration", "-of", "json", staged))
@@ -330,12 +331,12 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
     print(f"Verificado {output.name} · {output.stat().st_size / 1_000_000:.2f} MB", flush=True)
 
 
-def render_edition(work, bpm):
+def render_edition(work, bpm, lines=2):
     base = FOLDERS[work] / f"{work}-estudio-{bpm}"
-    output = base.with_suffix(".mp4")
+    output = base.with_name(base.name + ("-4-lineas" if lines == 4 else "") + ".mp4")
     if work != "intermezzo":
         render_video(work, base.with_suffix(".ly"), base.with_suffix(".pdf"),
-                     base.with_suffix(".midi"), base.with_suffix(".wav"), output)
+                     base.with_suffix(".midi"), base.with_suffix(".wav"), output, lines=lines)
         return
 
     reference = ROOT / "intermezzo/intermezzo"
@@ -364,11 +365,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("obra", choices=TEMPOS)
     parser.add_argument("bpm", nargs="*", type=int)
+    parser.add_argument("--lineas", type=int, choices=(2, 4), help="Líneas simultáneas de Verano completo")
     parser.add_argument("--segmento", nargs=5, type=lambda value: Path(value).resolve(),
                         metavar=("LY", "PDF", "MIDI", "WAV", "MP4"))
     parser.add_argument("--include-dir", type=lambda value: Path(value).resolve(),
                         help="carpeta de inclusiones del segmento cuando el LY es temporal")
     args = parser.parse_args()
+    if args.lineas and (args.obra != "verano" or args.segmento):
+        parser.error("--lineas se aplica a Verano completo")
     if args.segmento:
         if args.bpm:
             parser.error("El tempo del segmento se toma de su MIDI")
@@ -377,7 +381,7 @@ def main():
     if set(args.bpm) - set(TEMPOS[args.obra]):
         parser.error(f"Tempos disponibles para {args.obra}: {TEMPOS[args.obra]}")
     for bpm in dict.fromkeys(args.bpm or TEMPOS[args.obra]):
-        render_edition(args.obra, bpm)
+        render_edition(args.obra, bpm, args.lineas or 2)
 
 
 if __name__ == "__main__":
