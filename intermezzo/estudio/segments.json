@@ -1,6 +1,25 @@
 {
   "schemaVersion": 1,
   "workSource": "../intermezzo.ly",
+  "videoDownloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/4b33cbc7e12888e441c05c3b94364cbacc541e17/intermezzo/",
+  "videoVersionsLegend": "Vista de la partitura",
+  "videoVersions": [
+    {
+      "id": "4-lineas",
+      "label": "4 líneas",
+      "suffix": "-4-lineas"
+    },
+    {
+      "id": "2-lineas",
+      "label": "2 líneas",
+      "suffix": "-2-lineas"
+    },
+    {
+      "id": "pagina",
+      "label": "Página completa",
+      "suffix": ""
+    }
+  ],
   "segments": [
     {
       "id": "c001-c048-completa",
@@ -19,7 +38,7 @@
         "La digitación de estudio propone I para la introducción y III desde el primer fa del original (c. 5), con cambios a V y una subida final a VII. Las miniaturas señalan la nota de llegada de cada cambio.",
         "En los compases 17 y 19, contando la introducción, toca mi, silencio, do, si natural, la y mi, todo en corcheas. El do está por encima del si."
       ],
-      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/ec410dfce009bd99ec80793bd789e26272491ae7/intermezzo/",
+      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/4b33cbc7e12888e441c05c3b94364cbacc541e17/intermezzo/",
       "files": {
         "pdf": "intermezzo-estudio-72.pdf",
         "source": "intermezzo-estudio-72.ly",
@@ -30,26 +49,29 @@
         {
           "ratio": 0.5,
           "label": "Negra = 36",
-          "path": "intermezzo-estudio-36.mp4",
+          "path": "intermezzo-estudio-36-2-lineas.mp4",
           "resources": {
             "pdf": "intermezzo-estudio-36.pdf"
-          }
+          },
+          "fourLinePath": "intermezzo-estudio-36-4-lineas.mp4"
         },
         {
           "ratio": 0.75,
           "label": "Negra = 54",
-          "path": "intermezzo-estudio-54.mp4",
+          "path": "intermezzo-estudio-54-2-lineas.mp4",
           "resources": {
             "pdf": "intermezzo-estudio-54.pdf"
-          }
+          },
+          "fourLinePath": "intermezzo-estudio-54-4-lineas.mp4"
         },
         {
           "ratio": 1.0,
           "label": "Negra = 72",
-          "path": "intermezzo-estudio-72.mp4",
+          "path": "intermezzo-estudio-72-2-lineas.mp4",
           "resources": {
             "pdf": "intermezzo-estudio-72.pdf"
-          }
+          },
+          "fourLinePath": "intermezzo-estudio-72-4-lineas.mp4"
         }
       ],
       "countIn": false,
