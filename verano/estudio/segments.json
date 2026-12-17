@@ -490,9 +490,9 @@
           }
         }
       ],
-      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/67f387baa6a21bb902283ef58bc5e196abd04a1f/verano/",
+      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/d95cc3504fa314f4f0445e0a6b844d06ff9a8636/verano/",
       "notes": [
-        "El recuadro amarillo sigue el compás activo, incluidos los silencios múltiples."
+        "El compás activo aparece en amarillo. La línea siguiente se anticipa en gris y se activa en su sitio al cambiar de línea o de página. Durante los silencios, el contador indica la próxima entrada."
       ]
     }
   ]
