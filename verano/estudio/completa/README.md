@@ -1,6 +1,6 @@
 # Verano · Estudio de la obra completa
 
-130 compases en 3/4. Antes del compás 1 suenan doce semicorcheas de claqueta, con acento en cada negra. Los vídeos resaltan el compás activo desde la entrada. Los cambios de página coinciden con los compases 20, 41, 67, 101 y 120. Durante los silencios múltiples, el número del compás cambia sobre el mismo símbolo.
+130 compases en 3/4. Antes del compás 1 suenan doce semicorcheas de claqueta, con acento en cada negra. Los vídeos muestran dos líneas alternas. El compás activo aparece en amarillo y la línea siguiente se anticipa en gris. Al activarse permanece en su sitio y recupera el color de las digitaciones. Los cambios de página coinciden con los compases 20, 41, 67, 101 y 120. Durante los silencios múltiples, el contador indica el avance y el compás de la próxima entrada.
 
 | Negra por minuto | Partitura | Vídeo con claqueta | Audio | MIDI | Fuente |
 | ---: | --- | --- | --- | --- | --- |
