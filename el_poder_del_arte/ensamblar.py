@@ -13,10 +13,10 @@ STEM = "el_poder_del_arte_"
 PARTS = (
     ("conjunto", 1, 108, (1, 2, 3, 5)),
     ("estrofas", 29, 116, (0, 1, 2, 3)),
-    ("c058_c117", 58, 240, (0, 1, 2, 3, 4)),
-    ("c118_c272", 118, 618, (0, 1, 2, 3, 4)),
+    ("c058_c117", 58, 240, (0, 1, 2, 6, 3, 4)),
+    ("c118_c272", 118, 618, (0, 1, 2, 6, 3, 4)),
 )
-NAMES = ("Voz", "Violin", "Clarinete / respuesta", "Guitarra", "Bajo", "Guitarra II")
+NAMES = ("Voz", "Violin", "Clarinete / respuesta", "Guitarra", "Bajo", "Guitarra II", "Guitarra solista")
 PPQ = 384
 
 
@@ -103,7 +103,7 @@ guiaInicio = << \compases \sistemas >>
                 ("voz", "canto"), ("violin", "violin"), ("otra", "respuesta"),
                 ("guitarra", "guitarra"), ("guia", "guia")))
             if label != "Estrofas":
-                parts += f"\nbajo{label} = \\bajo"
+                parts += f"\nbajo{label} = \\bajo\nsolista{label} = \\solista"
         result.extend(("\n".join(comments.splitlines()[2:]), music.strip(), parts,
                        "\\bookpart {\n\\header {" + header + paper + "\n}\n" + layout.strip() + "\n}"))
     result.append(r'''
@@ -123,6 +123,8 @@ guiaInicio = << \compases \sistemas >>
         { s1*56 \bajoCentro \bajoFinal }
       \new Staff = "Guitarra II" \with { midiInstrument = "electric guitar (jazz)" }
         { \guitarraDos }
+      \new Staff = "Solista" \with { midiInstrument = "overdriven guitar" }
+        { s1*56 \solistaCentro \solistaFinal }
     >>
     \midi { }
   }

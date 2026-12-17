@@ -14,12 +14,13 @@ OUTPUT = AUDIO.with_suffix(".mp4")
 LENGTHS = [2 if bar in (6, 25, 173) else 4 for bar in range(1, 273)]
 # Compases por sistema, en el orden de las páginas del PDF reunido.
 LAYOUT = [(4, 6, 4), (4, 5, 5), (4, 4, 4, 5), (4, 4, 4),
-          *([(4, 4, 4, 4)] * 3), (4, 4, 4), *([(4, 4, 4, 4)] * 9), (4, 3, 4)]
+          *([(4, 4, 4, 4)] * 3), (4, 4, 4), *([(4, 4, 4, 4)] * 8),
+          (5, 3), (4, 4), (4, 3, 4)]
 SECTIONS = {1: "Introducción", 29: "Primeras estrofas", 46: "Interludio",
-            58: "Voz y conjunto", 106: "Instrumental", 114: "Voz y conjunto",
+            58: "Voz y conjunto", 106: "Guitarra y respuesta", 114: "Voz y conjunto",
             132: "Instrumental", 150: "Voz y conjunto", 174: "Más libre",
-            194: "A tempo", 208: "Instrumental", 222: "Voz y conjunto",
-            246: "Instrumental", 258: "Final"}
+            194: "A tempo", 208: "Guitarra y conjunto", 222: "Voz y conjunto",
+            246: "Guitarra y violín", 258: "Final"}
 
 
 def timing():
@@ -38,12 +39,21 @@ def timing():
 
 
 def systems(gray, counts, page):
-    # La partitura oculta la segunda línea cuando está en silencio.
+    # La segunda línea y la guitarra solista se ocultan durante los silencios.
     rows = raster_staff_lines(gray, 0, 16)
-    gaps = sorted(range(5, len(rows), 5), key=lambda j: rows[j] - rows[j-1])
-    boundaries = sorted([0, len(rows), *gaps[-(len(counts)-1):]])
+    # El cifrado puede abrir más espacio dentro de un sistema que entre dos.
+    # Las barras verticales unen todos los pentagramas del mismo sistema.
+    boundaries = [0]
+    for j in range(5, len(rows), 5):
+        gap = gray.crop((300, round(rows[j-1])+2, gray.width-160, round(rows[j])-2))
+        cols = gap.resize((gap.width, 1), Image.Resampling.BOX)
+        if cols.getextrema()[0] >= 100:
+            boundaries.append(j)
+    boundaries.append(len(rows))
+    if len(boundaries) != len(counts) + 1:
+        raise ValueError(f"Revisar los sistemas de la página {page}: {boundaries}")
     for (i, j), count in zip(pairwise(boundaries), counts, strict=True):
-        if j-i not in (15, 20, 25):
+        if j-i not in (15, 20, 25, 30):
             raise ValueError(f"Revisar los pentagramas de la página {page}")
         top, bottom = round(rows[i]), round(rows[j-1])
         cols = gray.crop((0, top, gray.width, bottom)).resize((gray.width, 1), Image.Resampling.BOX)
@@ -92,7 +102,7 @@ def frames(folder, times, bpm):
                     x = 74+round(1772*times[start-1]/times[-1])
                     draw.line((x, 971, x, 983), PAPER, 4)
             draw.text((74, 1026), "Entre cuerdas", INK, signature, anchor="lm")
-            draw.text((960, 1026), f"Página {page} de 18", "#526059", label, anchor="mm")
+            draw.text((960, 1026), f"Página {page} de {len(LAYOUT)}", "#526059", label, anchor="mm")
             draw.text((1846, 1026), f"{LENGTHS[bar-1]}/4     ·     {bpm[bar-1]} bpm", INK, label, anchor="rm")
             frame.save(folder / f"c{bar}.png", compress_level=2)
     if bar != len(LENGTHS):

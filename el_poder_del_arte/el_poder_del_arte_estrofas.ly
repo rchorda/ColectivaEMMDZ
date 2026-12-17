@@ -113,7 +113,8 @@ respuesta = \absolute {
   sib'1~ |
   sib'8 do''8 sib'8 la'4 sol'8 fa'4~) |
   fa'4.( re'8~ re'2) |
-  r8 la4( sol8) r2 |
+  % 55. Cruce con el violín. Registro de la respuesta pendiente de confirmar.
+  r8 la'4^\markup \small \italic "octava aprox." ( sol'8) r2 |
   re'4.( sib4. la4) |
   sib2 r2 |
 }

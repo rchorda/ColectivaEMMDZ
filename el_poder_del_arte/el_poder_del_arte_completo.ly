@@ -297,7 +297,8 @@ respuesta = \absolute {
   sib'1~ |
   sib'8 do''8 sib'8 la'4 sol'8 fa'4~) |
   fa'4.( re'8~ re'2) |
-  r8 la4( sol8) r2 |
+  % 55. Cruce con el violín. Registro de la respuesta pendiente de confirmar.
+  r8 la'4^\markup \small \italic "octava aprox." ( sol'8) r2 |
   re'4.( sib4. la4) |
   sib2 r2 |
 }
@@ -421,9 +422,9 @@ guiaEstrofas = \guia
 % 94 3:11.2, 102 3:26.8, 106 3:34.6, 114 3:50.3, 118 3:58.1.
 % Pulso regularizado con los ataques de bajo y batería. Se han aproximado
 % las inflexiones vocales y reducido guitarras superpuestas a una parte.
-% C. 66–77 y 106–113: líneas simultáneas. Atribución y octavas tentativas,
-% en especial el ascenso de 109–110. El clarinete solo distingue la respuesta
-% en el MIDI. Los silencios del violín indican que no se aísla otra frase.
+% Revisión de la mezcla, 17-12-2026. El clarinete representa la respuesta.
+% 64–65 y 111–113 son esbozos. La voz aguda de los coros no se dobla en el violín.
+% El solo eléctrico de 106–113 se muestra a altura real como guía reducida.
 % Audio de ensayo: ./render_wav.sh con GeneralUser-GS.sf2, como en la introducción.
 
 
@@ -500,29 +501,42 @@ canto = \absolute {
 
 violin = \absolute {
   \comun
-  R1*8 |
+  % 58–65. Cola de la frase anterior y figuración bajo la voz.
+  r2 fa'2\p~ | fa'4 r2. | R1*4 |
+  r2^\markup \small \italic "aprox." mib''8( re''8 mib''8 sol''8) |
+  sib''8( sol''8 fa''4 do''8 sib'4.) |
   % 66–69
-  mib''4\mp^\markup \small \italic "¿violín?" ( re''2. |
-  mib''1 | re''2.) r4 | R1 |
+  sib'1\mp |
+  fa''2( mib''4 re''4~ | re''2.) r4 | R1 |
   % 70–77
   r2 sib''2~ | sib''8 fa''4. sol''4 fa''4 |
   sib''2. r4 | r2 sol''2 |
-  sib''2. r4 | r2 fa''2~ | fa''2 r2 | sib''2 r2 |
+  sib''2. r4 | r2 fa''2~ | fa''2 re''2 | sib''2 r2 |
   % 78–105
   R1*28 |
-  % 106–113
-  fa''1\mf^\markup \small \italic "atribución dudosa" ( |
+  % 106–113. Se conserva solo la respuesta al solo de guitarra.
+  R1*5 |
+  r2 mib''4\mp^\markup \small \italic "aprox." ( re''4 |
+  do''2) r2 | R1 |
+  R1*4 |
+}
+
+solista = \absolute {
+  \comun
+  R1*48 |
+  \barNumberCheck #106
+  fa''1\mf^\markup \small \italic "guitarra eléctrica" ( |
   sol''1 | fa''2 sol''2) |
   la''4( sol''2 la''4) |
   re'''4( do'''4 sib''4. la''8 |
   la''4 sol''4 fa''2) |
   re''4( do''4 sib'2~ | sib'2) r2 |
-  R1*4 |
+  R1*4 | \barNumberCheck #118
 }
 
 respuesta = \absolute {
   \comun
-  R1*12 |
+  R1*8 | fa'1\p | R1*3 |
   sib1\mp | re'2. do'4 | sib2. r4 | do'8 re'8 r4 r2 |
   sib2. r4 | r8 re'4. re'4 do'4 | sib2. r4 | do'4 sib2. |
   R1*28 |
@@ -650,6 +664,12 @@ partes = <<
     midiInstrument = "clarinet" midiPanPosition = #-0.27
     midiMinimumVolume = #0.25 midiMaximumVolume = #0.67
   } \respuesta
+  \new Staff = "Solista" \with {
+    \RemoveAllEmptyStaves
+    instrumentName = "Guit. solista" shortInstrumentName = "G. sol."
+    midiInstrument = "overdriven guitar" midiPanPosition = #-0.13
+    midiMinimumVolume = #0.26 midiMaximumVolume = #0.63
+  } \solista
   \tag #'papel \new ChordNames \with {
     \override ChordName.font-size = #-0.6
     \override VerticalAxisGroup.nonstaff-unrelatedstaff-spacing.padding = #1.5
@@ -672,6 +692,7 @@ otraCentro = \respuesta
 guitarraCentro = \guitarra
 guiaCentro = \guia
 bajoCentro = \bajo
+solistaCentro = \solista
 
 \bookpart {
 \header {
@@ -706,7 +727,7 @@ bajoCentro = \bajo
 \markup \small \column {
   \line { \bold "Lectura de oído." "La voz recoge las alturas principales. La guitarra resume la armonía y el ritmo." }
   \line { "El reparto entre el violín y la segunda línea es provisional. Ambas partes están escritas a altura real." }
-  \line { "El clarinete identifica la segunda línea en el audio. El bajo está escrito a altura real." }
+  \line { "La guitarra solista y el bajo se leen a altura real. El clarinete identifica la segunda línea en el audio." }
 }
 }
 
@@ -720,8 +741,10 @@ bajoCentro = \bajo
 % La métrica en 173, el rubato y el número de compases del acorde final
 % son decisiones de edición. La duración del calderón es orientativa.
 % Canto sin letra. Se reducen portamentos, desdoblamientos y rasgueos.
-% Las líneas agudas de 132–149, 180–189, 208–221 y 246–260 requieren
-% cotejo por instrumento. Se han aproximado octava, ritmo y articulación.
+% Revisión de la mezcla, 17-12-2026. En 132–149 se mantiene la atribución provisional.
+% 180–189 separa las dos líneas. El si bemol de paso y el registro en 189 son aproximados.
+% En 208–221 y 246–260 la guitarra solista se escribe a altura real como guía.
+% 249–250 regulariza la subida al re6 y el descenso. El portamento se indica solo en papel.
 % Un silencio indica que no se ha identificado una línea independiente.
 % El clarinete del MIDI sirve para separar la segunda línea del violín.
 % Render con GeneralUser-GS.sf2, como en la introducción.
@@ -745,7 +768,9 @@ guia = {
   s1*4 \break s1*4 \break s1*2 \bar "||" s1*2 \break s1*4 \pageBreak
   s1*4 \break s1*2 \bar "||" s1*2 \break s1*4 \break s1*4 \pageBreak
   s1*4 \break s1*4 \break s1*4 \break s1*2 \bar "||" s1*2 \pageBreak
-  s1*4 \break s1*4 \break s1*4 \break s1*2 \bar "||" s1*2 \pageBreak
+  % El glissando de 249 a 250 queda dentro del mismo sistema.
+  s1*5 \break s1*3 \pageBreak
+  s1*4 \break s1*2 \bar "||" s1*2 \pageBreak
   s1*4 \break s1*3 \break s1*4 \bar "|."
 }
 
@@ -875,7 +900,7 @@ vozB = \absolute {
   re'4 re'8 mib' re'8 do' do'4 |
 }
 violinB = \absolute {
-  mib''2\mp( re''2 | mib''4 re''4 do''2) |
+  mib''2\mp^\markup \small \italic "atribución dudosa" ( re''2 | mib''4 re''4 do''2) |
   sib'2( do''2 | sib'2 do''2) |
   sib'2.( do''4 | sib'4) r4 r2 |
   do''2. r4 | R1 |
@@ -923,14 +948,23 @@ vozC = \absolute {
   r2. sol4 | sib4 re'2 r4 |
 }
 violinC = \absolute {
-  R1*7 | R2 |
-  R1*6 |
-  r2 re''2\p^\markup \small \italic "¿violín?" ( | mib''2 re''2) |
-  R1*3 |
-  sib'1~ | sib'2 r2 | R1 | sib'2( la'2 | sol'2) r2 |
+  R1*7 | R2 | R1*6 |
+  % 180–181. Vibrato sobre el re de la segunda línea.
+  r2 fa''2\p( | sib'8 sol'4. fa'2) |
+  R1*2 |
+  % 184–187
+  r2 la'2~ | la'1( | sib'1~ | sib'2) r2 |
+  % 188–189
+  r4 sib'4.( la'4. | re''4. sol'8~ sol'2) |
   R1*4 |
 }
-otraC = \absolute { R1*7 | R2 | R1*20 | }
+otraC = \absolute {
+  R1*7 | R2 | R1*6 |
+  r2 re''2\p | r2 re'2 |
+  R1*2 |
+  r2 do'2~ | do'1( | re'1~ | re'2) r2 |
+  R1*6 |
+}
 acordesC = \chordmode {
   do1:m do:m fa:7 fa:7 fa fa fa fa2 |
   \repeat unfold 2 { sib1/re mib:maj7 sib/re mib:maj7 sib/re do:m7 sib/re mib:maj7 }
@@ -974,8 +1008,26 @@ vozD = \absolute {
 }
 violinD = \absolute {
   R1*14 |
-  % 208
-  fa'4.\mf^\markup \small \italic "línea aguda" ( do''8~ do''8 sib'8 fa'4) |
+  % 208–213. La línea más expuesta pertenece a la guitarra eléctrica.
+  R1*6 |
+  % 214–219. Se reduce el fondo sostenido, de atribución incierta.
+  r2 sib'2\p^\markup \small \italic "aprox." ( | sol'1) |
+  sol'2( mi'2 | mi''2 sib'2) |
+  mib'1~ | mib'2 r2 |
+}
+otraD = \absolute {
+  R1*6 |
+  fa'2\p( mib'2 | re'2 do'2) |
+  R1*12 |
+  re'1\p( | mib'1) | re'1 | mi'1 |
+  sib'1~ | sib'2 r2 |
+}
+
+solista = \absolute {
+  \comun
+  R1*55 | R2 | R1*34 |
+  \barNumberCheck #208
+  fa'4.\mf^\markup \small \italic "guitarra eléctrica" ( do''8~ do''8 sib'8 fa'4) |
   fa'4. mib''8~ mib''4 fa'4 |
   re''4( fa''8 re''8 do''4 sib'4) |
   re''2( do''4 re''4) |
@@ -987,17 +1039,19 @@ violinD = \absolute {
   re''2( sib'2) |
   sol''4( fa''4 sol''4 fa''4) |
   mib''4 re''4 do''4 sib'4 |
-}
-otraD = \absolute {
-  R1*6 |
-  fa'2\p( mib'2 | re'2 do'2) |
-  R1*6 |
+  fa''4( mib''4 do''4 sib'4) | sol'2 r2 |
+  R1*24 |
+  \barNumberCheck #246
+  r2 sib'2\mf | re''4( mib''4 sol''2) |
   R1*4 |
-  fa'4\mp sib'4 fa'4 sib'4 |
-  sol'4 do''4 sol'4 do''4 |
-  re'4 fa'4 mib'4 fa'4 |
-  mib'4 sol'4 mib'4 sol'4 |
-  R1*4 |
+  \barNumberCheck #252
+  re''4( sol''4 mib''4 do''4) |
+  re''2 sol''4 do''4 |
+  fa''4( sol''4 fa''2 | mib''4 fa''4 do''4 re''4) |
+  mi'2( sol'4 re''4 | mi''2 sol''2) |
+  mib''2( sol''2 | sol''4 la''4 sib''4 do'''4) |
+  sib''2\> r2\! |
+  R1*12 | \barNumberCheck #273
 }
 acordesD = \chordmode {
   sib1 la:m sol:m fa do:m do:m fa:sus4 fa |
@@ -1045,7 +1099,7 @@ vozE = \absolute {
   re'2 re'4 r4 |
   mib'8 re' re'4 do'4 do'4 |
 }
-violinE = \absolute { fa''4\mf( mib''4 do''4 sib'4) | sol'2 r2 | R1*22 | }
+violinE = \absolute { R1*24 | }
 otraE = \absolute { R1*24 | }
 acordesE = \chordmode {
   \repeat unfold 6 { sib1 do:m sol:m la2.:m fa4/la }
@@ -1066,19 +1120,20 @@ vozF = \absolute {
   R1*4 |
 }
 violinF = \absolute {
-  R1*2 |
-  r2 sib'2\mf^\markup \small \italic "¿violín?" |
-  re''4( mib''4 sol''2) |
-  fa''2( sib'2 | do''2 sol'4 fa'4) |
-  fa'2( sib'2 | do''4 sib'4 sol'4 fa'4) |
-  re''4( sol''4 mib''4 do''4) |
-  re''2 sol''4 do''4 |
-  fa''4( sol''4 fa''2 | mib''4 fa''4 do''4 re''4) |
-  mi'2( sol'4 re''4 | mi''2 sol''2) |
-  mib''2( sol''2 | sol''4 la''4 sib''4 do'''4) |
-  sib''2\> r2\! |
-  R1*7 |
-  R1 | R1*4 |
+  R1*3 |
+  % Anacrusa del 248.
+  r2. re''8\mp( mib''8 |
+  do''8 sib'4.~ sib'2) |
+  % 249–251
+  do''4( re''2) fa''16\mf( sol'' sib'' do''' \glissando |
+  re'''2 sib''4 sol''4) |
+  do''4( sib'4 sol'4 fa'4) |
+  R1*4 |
+  % 256–260. Respuestas breves por debajo de la guitarra.
+  r2. do''4\mp^\markup \small \italic "aprox." ~ |
+  do''2 r4 do''4 | sib'4 mib''4 r2 | R1 |
+  re''1\p^\markup \small \italic "¿violín?" |
+  R1*12 |
 }
 otraF = \absolute {
   R1*4 |
@@ -1188,6 +1243,12 @@ partes = <<
     midiInstrument = "clarinet" midiPanPosition = #-0.27
     midiMinimumVolume = #0.25 midiMaximumVolume = #0.67
   } \respuesta
+  \new Staff = "Solista" \with {
+    \RemoveAllEmptyStaves
+    instrumentName = "Guit. solista" shortInstrumentName = "G. sol."
+    midiInstrument = "overdriven guitar" midiPanPosition = #-0.13
+    midiMinimumVolume = #0.26 midiMaximumVolume = #0.63
+  } \solista
   \tag #'papel \new ChordNames \with {
     \override ChordName.font-size = #-0.6
     \override VerticalAxisGroup.nonstaff-unrelatedstaff-spacing.padding = #1.5
@@ -1210,6 +1271,7 @@ otraFinal = \respuesta
 guitarraFinal = \guitarra
 guiaFinal = \guia
 bajoFinal = \bajo
+solistaFinal = \solista
 
 \bookpart {
 \header {
@@ -1244,7 +1306,7 @@ bajoFinal = \bajo
 \markup \small \column {
   \line { \bold "Lectura de oído." "La voz recoge las alturas principales. La guitarra resume la armonía y el ritmo." }
   \line { "El reparto entre el violín y la segunda línea es provisional. Ambas partes están escritas a altura real." }
-  \line { "El bajo se lee a altura real. Los últimos compases representan la resonancia del acorde final." }
+  \line { "La guitarra solista y el bajo se leen a altura real. El final representa la resonancia del acorde." }
 }
 }
 
@@ -1265,6 +1327,8 @@ bajoFinal = \bajo
         { s1*56 \bajoCentro \bajoFinal }
       \new Staff = "Guitarra II" \with { midiInstrument = "electric guitar (jazz)" }
         { \guitarraDos }
+      \new Staff = "Solista" \with { midiInstrument = "overdriven guitar" }
+        { s1*56 \solistaCentro \solistaFinal }
     >>
     \midi { }
   }
