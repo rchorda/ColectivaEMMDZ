@@ -203,6 +203,18 @@ También están disponibles los vídeos completos de [Verano](verano/estudio/com
 activo y sigue las repeticiones o los silencios múltiples donde figuran.
 El renderizador `render_compas_activo.py` usa LilyPond, Poppler, FFmpeg y Pillow.
 
+En la [parte de violín de El poder del arte](el_poder_del_arte/el_poder_del_arte_violin.pdf)
+se alternan dos líneas fijas. La siguiente aparece en gris y se activa en el
+mismo lugar al cambiar de línea o de página. El contador sigue cada silencio
+múltiple impreso e indica el compás de la próxima entrada.
+
+Con el PDF, MIDI y WAV de la edición completa y de la parte ya generados,
+`python3 el_poder_del_arte/video_violin.py` comprueba la correspondencia de
+las notas y genera en `el_poder_del_arte/out/` los vídeos de violín solo y
+con conjunto. Para usar `render_doble_sistema.py` en otras partes de un
+pentagrama, adapta los inicios de sistema, los silencios, los márgenes de
+recorte y los tiempos del MIDI al PDF de cada edición.
+
 El primer ejercicio generado es [Celtic Carol, compases 52–59](celtic_carol/estudio/c052-c059/c052-c059.pdf),
 con [WAV](celtic_carol/estudio/c052-c059/out/c052-c059.wav) y
 [MP4](celtic_carol/estudio/c052-c059/out/c052-c059.mp4). Incluye las dos últimas

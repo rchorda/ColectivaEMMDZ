@@ -155,7 +155,8 @@ def engraved_barlines(columns, join_gap=1):
     return edges
 
 
-def measure_regions(work, svg, image, systems, *, segment=False, join_gap=1, staves=1):
+def measure_regions(work, svg, image, systems, *, segment=False, join_gap=1, staves=1,
+                    multirests=None, first_inset=None, tolerance=None):
     width, _, lines, barlines = score_geometry(svg)
     gray = image.convert("L")
     lines_per_system = 5 * staves
@@ -165,7 +166,8 @@ def measure_regions(work, svg, image, systems, *, segment=False, join_gap=1, sta
     rows = raster_staff_lines(gray, len(lines), svg_step * image.width / width)
     if len(rows) != len(lines):
         raise ValueError(f"No coinciden las líneas de pentagrama del PDF y el SVG en {svg.name}")
-    multirests = () if segment else MULTIRESTS[work]
+    if multirests is None:
+        multirests = () if segment else MULTIRESTS[work]
     compressed = {bar: start for start, end in multirests for bar in range(start + 1, end + 1)}
     for index, ((start, end), (y, left)) in enumerate(zip(pairwise(systems), lines[2::lines_per_system])):
         first_row = index * lines_per_system
@@ -176,9 +178,11 @@ def measure_regions(work, svg, image, systems, *, segment=False, join_gap=1, sta
         visible_bars = [bar for bar in range(start, end) if bar not in compressed]
         if len(edges) != len(visible_bars):
             raise ValueError(f"{svg.name}, compases {start}–{end-1}: {len(edges)} barras para {len(visible_bars)} compases impresos")
-        tolerance = round(image.width * .025) if segment or (work == "verano" and start == 0) else 6
-        edges = [raster_barline(gray, x / width * image.width, center, step, tolerance) for x in edges]
-        first = round((left + (11.8 if work != "intermezzo" and start == 0 else 3.1)) / width * image.width)
+        default_tol = round(image.width * .025) if segment or (work == "verano" and start == 0) else 6
+        edges = [raster_barline(gray, x / width * image.width, center, step,
+                                tolerance if tolerance is not None else default_tol) for x in edges]
+        inset = first_inset(start) if first_inset else (11.8 if work != "intermezzo" and start == 0 else 3.1)
+        first = round((left + inset) / width * image.width)
         if first >= edges[0] or edges != sorted(set(edges)):
             raise ValueError(f"Barras desordenadas en {svg.name}, sistema de {start}")
         rects = dict(zip(visible_bars, zip([first, *edges[:-1]], edges)))
@@ -251,7 +255,8 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
         if include_dir:
             includes.extend(["-I", include_dir])
         run("lilypond", *includes, "-dbackend=svg", "-dno-point-and-click", "-o", folder / "mapa", source)
-        dpi = "130" if work == "verano" and not segment else "200"
+        alternating = work == "verano" and not segment and not explicit_playback and staves == 1
+        dpi = "288" if alternating else "200"
         run("pdftoppm", "-r", dpi, "-png", pdf, folder / "pagina")
         pdf_pages = sorted(folder.glob("pagina-*.png"))
         svg_pages = sorted(folder.glob("mapa*.svg"))
@@ -285,16 +290,21 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
         if not 0 <= score_end - last_event < 6 or not 0 < duration - score_end < 8:
             raise ValueError(f"El audio y el mapa de compases no coinciden para {source.name}")
 
-        frame_files = {}
-        for image_path, svg, systems in zip(pdf_pages, svg_pages, layout):
-            with Image.open(image_path) as raw:
-                page = raw.convert("RGBA")
-            for bar, coords, label in measure_regions(
-                    work, svg, page, systems, segment=segment or explicit_playback, join_gap=join_gap,
-                    staves=staves):
-                filename = f"compas-{bar:03}.png"
-                mark_measure(page, coords, bar, label).save(folder / filename, compress_level=1)
-                frame_files[bar] = filename
+        if alternating:
+            from render_doble_sistema import verano_frames
+            bpm = round(60_000_000 / tempos[0][1])
+            frame_files = verano_frames(folder, pdf_pages, svg_pages, layout, MULTIRESTS[work], bpm)
+        else:
+            frame_files = {}
+            for image_path, svg, systems in zip(pdf_pages, svg_pages, layout):
+                with Image.open(image_path) as raw:
+                    page = raw.convert("RGBA")
+                for bar, coords, label in measure_regions(
+                        work, svg, page, systems, segment=segment or explicit_playback, join_gap=join_gap,
+                        staves=staves):
+                    filename = f"compas-{bar:03}.png"
+                    mark_measure(page, coords, bar, label).save(folder / filename, compress_level=1)
+                    frame_files[bar] = filename
         frames = ["ffconcat version 1.0"]
         for (bar, start_at), (next_bar, end_at) in pairwise(playback):
             filename = frame_files[bar]
@@ -308,7 +318,7 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
         print(f"Codificando {output.name} · {len(pdf_pages)} páginas · {duration:.2f} s", flush=True)
         run("ffmpeg", "-nostdin", "-v", "error", "-f", "concat", "-safe", "0", "-i", concat,
             "-i", audio, "-map", "0:v:0", "-map", "1:a:0",
-            "-vf", f"fps={FPS},crop=trunc(iw/2)*2:trunc(ih/2)*2",
+            "-vf", f"fps={24 if alternating else FPS},crop=trunc(iw/2)*2:trunc(ih/2)*2",
             "-t", str(duration), "-c:v", "libx264", "-preset", "veryfast", "-threads", "4",
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", staged)
         metadata = json.loads(run("ffprobe", "-v", "error", "-show_entries",

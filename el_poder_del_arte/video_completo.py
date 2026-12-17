@@ -109,7 +109,7 @@ def frames(folder, times, bpm):
         raise ValueError("Numeración incompleta")
 
 
-def encode(folder, times):
+def encode(folder, times, *, audio=AUDIO, output=OUTPUT, title="El poder del arte · Partitura de ensayo"):
     spec = ["ffconcat version 1.0"]
     for bar, (start, end) in enumerate(pairwise(times), 1):
         spec.extend([f"file 'c{bar}.png'", "option framerate 1000", f"duration {end-start:.6f}"])
@@ -117,18 +117,18 @@ def encode(folder, times):
     playlist = folder / "frames.txt"
     playlist.write_text("\n".join(spec)+"\n")
     chapters = folder / "chapters.txt"
-    meta = [";FFMETADATA1", "title=El poder del arte · Partitura de ensayo", "composer=Robe"]
+    meta = [";FFMETADATA1", f"title={title}", "composer=Robe"]
     for start, end in pairwise([*SECTIONS, bar+1]):
         meta.extend(["[CHAPTER]", "TIMEBASE=1/1000", f"START={round(times[start-1]*1000)}",
                      f"END={round(times[end-1]*1000)}", f"title={SECTIONS[start]} · c. {start}"])
     chapters.write_text("\n".join(meta)+"\n")
-    target = folder / OUTPUT.name
+    target = folder / output.name
     run("ffmpeg", "-v", "error", "-f", "concat", "-safe", "0", "-i", playlist,
-        "-i", AUDIO, "-i", chapters, "-map", "0:v", "-map", "1:a", "-map_metadata", "2",
+        "-i", audio, "-i", chapters, "-map", "0:v", "-map", "1:a", "-map_metadata", "2",
         "-map_chapters", "2", "-vf", "fps=24", "-t", str(times[-1]), "-c:v", "libx264",
         "-threads", "5", "-crf", "16", "-preset", "fast", "-tune", "stillimage",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", target)
-    target.replace(OUTPUT)
+    target.replace(output)
 
 
 def main():
