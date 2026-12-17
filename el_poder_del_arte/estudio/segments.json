@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
   "workSource": "../el_poder_del_arte_completo.ly",
-  "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/ba6d0fa1720cc6e435766a4e7c90312daa6d6fc8/el_poder_del_arte",
+  "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/23417f716549074e8ad0c023f1cd37358167742d/el_poder_del_arte",
   "workAudioMp3": true,
   "pageFormat": "png",
-  "videoNote": "Edición de ensayo con sonido MIDI. Los 272 compases se iluminan al avanzar la música. La voz se presenta sin letra.",
+  "videoNote": "Revisión de violín del 17 de diciembre de 2026. La guitarra solista tiene pentagrama propio. El vídeo sigue los 272 compases con audio MIDI y voz sin letra.",
   "review": [
-    "Transcripción de oído con acompañamiento reducido. El tempo libre y la duración del acorde final son orientativos.",
-    "Queda por confirmar qué instrumento toca algunas líneas agudas en los compases 132–149, 180–189, 208–221 y 246–260."
+    "El violín incorpora el descenso de los compases 67–68, las respuestas de 180–189 y la subida al re6 de 249–250. El deslizamiento se indica en la partitura y el MIDI reproduce las notas de partida y llegada.",
+    "La guitarra solista (G. sol.) se escribe a altura real. Resume los solos de 106–113, 208–221 y parte de 246–260. La guitarra de acompañamiento conserva su clave de sol con octava baja.",
+    "La segunda línea (2.ª) se oye con timbre de clarinete para distinguirla del violín. El reparto entre instrumentos sigue siendo orientativo, especialmente en 55, 64–66, 70–77, 132–149 y las respuestas a la guitarra eléctrica.",
+    "Transcripción de oído a partir de la mezcla de estudio. Los silencios también pueden indicar que no se ha podido distinguir una parte independiente. El tempo libre y la duración del acorde final son aproximados."
   ],
   "segments": []
 }
