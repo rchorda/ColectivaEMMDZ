@@ -105,42 +105,34 @@ def font_file(face, size):
         return ImageFont.truetype(run('fc-match', '-f', '%{file}', face).strip(), size)
 
 
-def four_lines(systems, folder, bpm, hints):
+def four_lines(systems, folder, bpm, hints, *, title, part, crops, heading_box=None):
     """Cuatro posiciones fijas. Sólo se sustituye la línea que acaba de sonar."""
     bold, normal = font_file("Arial Bold", 27), font_file("Arial", 26)
     head, label = font_file("Georgia", 41), font_file("Arial Bold", 31)
     total = systems[-1].stop-1
     template = Image.new("RGB", (WIDTH, HEIGHT), PAPER)
     draw = ImageDraw.Draw(template)
-    draw.text((51, 41), 'Verano', INK, head, anchor='lm')
-    draw.text((1866, 41), 'Estudio completo   ·   Violín', ACCENT, normal, anchor='rm')
+    draw.text((51, 41), title, INK, head, anchor='lm')
+    draw.text((1866, 41), part, ACCENT, normal, anchor='rm')
     draw.text((1866, 1036), f'{bpm} bpm', INK, normal, anchor='rm')
     draw.rectangle((0, 1073, WIDTH, HEIGHT), RULE)
     for r in range(5):
         y = 79 + 230*r
         draw.line((42, y, 1878, y), RULE, 2)
 
-    heading_box = (160, 0, 1110, 75)
-
-    def crop_top(line):
-        # La primera línea lleva el texto del Presto en la cabecera. Los esquemas
-        # de posición bajo los demás pentagramas necesitan más margen inferior.
-        return {0: 75, 109: 102, 41: 75, 85: 70, 25: 62, 21: 60}.get(line.start, 52)
-
     def crop(line, image):
-        top = crop_top(line)
-        height = 238 if line.start == 0 else 230
+        top, height, width = crops[line.start]
         return image.crop((0, top, image.width, top+height)).resize(
-            (1660, round(height*1660/image.width)), Image.Resampling.LANCZOS)
+            (width, round(height*width/image.width)), Image.Resampling.LANCZOS)
 
     previews = []
     for line in systems:
-        top = crop_top(line)
+        top, height, width = crops[line.start]
         ink = line.active.convert('L').point(lambda x: 255 if x < 235 else 0)
-        if line.start == 0:
+        if heading_box and line is systems[0]:
             ink.paste(0, heading_box)
         bounds = ink.getbbox()
-        if not bounds or bounds[1] < top or bounds[3] > top+(238 if line.start == 0 else 230):
+        if not bounds or bounds[1] < top or bounds[3] > top+height or height*width/line.active.width > 225:
             raise ValueError(f'Revisar encuadre del sistema que comienza en {line.start}: {bounds}')
         previews.append(crop(line, line.preview))
 
@@ -153,17 +145,19 @@ def four_lines(systems, folder, bpm, hints):
             cy = 194 + 230*(j % 4)
             active = i == j
             color = ACCENT if active else GRAY
+            pos = (217+(1660-previews[j].width)//2, cy-109 if heading_box else cy-previews[j].height//2)
             if active:
                 draw.rectangle((18, cy-101, 25, cy+101), ACCENT)
-                position = (217, cy-109)
+                position = pos
             else:
-                background.paste(previews[j], (217, cy-109))
+                background.paste(previews[j], pos)
             status = {0: 'AHORA', 1: 'SIGUE'}.get(j-i, 'DESPUÉS' if j > i else 'ANTERIOR')
             span = str(line.start) if line.stop == line.start+1 else f'{max(1,line.start)}–{line.stop-1}'
             draw.text((52, cy-39), status, color, bold, anchor='lm')
             draw.text((52, cy), span, INK if active else GRAY, label, anchor='lm')
-            draw.text((52, cy+41), f'Pág. {line.page}', color, normal, anchor='lm')
-        if current.start == 0:
+            if systems[-1].page > 1:
+                draw.text((52, cy+41), f'Pág. {line.page}', color, normal, anchor='lm')
+        if heading_box and i == 0:
             background.paste(current.active.crop(heading_box), (395, 1))
         for n in range(current.start, current.stop):
             image = background.copy()
@@ -191,8 +185,35 @@ def verano_frames(folder, pdf_pages, svg_pages, layout, rests, bpm, lines=2):
             hints[n] = f'Silencio {n-start+1} de {end-start+1}    ·    Entrada en el {end+1}'
     if lines == 4:
         hints[0] = 'Entrada   ·   12 semicorcheas'
-        four_lines(systems, folder, bpm, hints)
+        tops = {0: 75, 109: 102, 41: 75, 85: 70, 25: 62, 21: 60}
+        crops = {s.start: (tops.get(s.start, 52), 238 if s.start == 0 else 230, 1660) for s in systems}
+        four_lines(systems, folder, bpm, hints, title='Verano', part='Estudio completo   ·   Violín',
+                   crops=crops, heading_box=(160, 0, 1110, 75))
     else:
         frames(systems, folder, title='Verano', part='Estudio completo   ·   Violín',
                bpm=[bpm]*(layout[-1][-1]-1), font=font_file, hints=hints)
     return {n: f'c{n}.png' for n in range(layout[-1][-1])}
+
+
+def intermezzo_frames(folder, png, svg, layout, bpm, lines, general):
+    """Las barras del PDF cuentan la introducción. El MIDI numera el primer fa original como 1."""
+    starts = [n+4 for n in layout]
+    systems = list(read_page(1, svg, png, starts, (), first_inset=lambda n: 8 if n == 1 else 4.7,
+                             margins=(36, 65), above=232, below=150 if general else 202, color=True))
+    title = 'Intermezzo n.º 6'
+    part = 'Violín I' if general else 'Violín I   ·   Estudio con digitaciones'
+    hints = {n: f'Introducción   ·   {n} de 4' if n <= 4 else f'Transcripción   ·   {n-4} de 48'
+             for n in range(1, 53)}
+    if lines == 4:
+        # Conservar una escala uniforme en los diez sistemas, incluidos los cambios a VII.
+        crops = {}
+        for system in systems:
+            ink = system.active.convert('L').point(lambda x: 255 if x < 235 else 0)
+            _, y1, _, y2 = ink.getbbox()
+            height = 282
+            top = max(0, min(ink.height-height, (y1+y2-height)//2))
+            crops[system.start] = (top, height, 1395)
+        four_lines(systems, folder, bpm, hints, title=title, part=part, crops=crops)
+    else:
+        frames(systems, folder, title=title, part=part, bpm=[bpm]*52, font=font_file, hints=hints)
+    return {n: f'c{n+4}.png' for n in range(-3, 49)}
