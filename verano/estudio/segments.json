@@ -238,6 +238,67 @@
       ]
     },
     {
+      "id": "c055-c063",
+      "startBar": 55,
+      "endBarExclusive": 64,
+      "part": "Violín",
+      "meter": "3/4",
+      "tempo": {
+        "bpm": 120,
+        "unit": "negra"
+      },
+      "preparation": "Un compás de entrada en 3/4 con 12 golpes de semicorchea, acentuados en cada negra.",
+      "pickup": "",
+      "notes": [
+        "Negra = 120 es el tempo base de estudio. La partitura original indica Presto.",
+        "Los nueve compases se tocan en primera posición. Usa el cuarto dedo para los mi bemoles agudos de los compases 60 y 61."
+      ],
+      "videos": [
+        {
+          "suffix": "_t080",
+          "ratio": 0.6666666666666666,
+          "resources": {
+            "pdf": "c055-c063_t080.pdf",
+            "source": "c055-c063_t080.ly"
+          }
+        },
+        {
+          "suffix": "_t090",
+          "ratio": 0.75,
+          "resources": {
+            "pdf": "c055-c063_t090.pdf",
+            "source": "c055-c063_t090.ly"
+          }
+        },
+        {
+          "suffix": "_t100",
+          "ratio": 0.8333333333333334,
+          "resources": {
+            "pdf": "c055-c063_t100.pdf",
+            "source": "c055-c063_t100.ly"
+          }
+        },
+        {
+          "suffix": "_t110",
+          "ratio": 0.9166666666666666,
+          "resources": {
+            "pdf": "c055-c063_t110.pdf",
+            "source": "c055-c063_t110.ly"
+          }
+        },
+        {
+          "suffix": "",
+          "ratio": 1.0,
+          "resources": {
+            "pdf": "c055-c063.pdf",
+            "source": "c055-c063.ly"
+          }
+        }
+      ],
+      "archivePath": "out/c055-c063.zip",
+      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/91ea7d08eecb5c4d3d5549251547a882201f8a93/verano/"
+    },
+    {
       "id": "c064-c066",
       "startBar": 64,
       "endBarExclusive": 67,
