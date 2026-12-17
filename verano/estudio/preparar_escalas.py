@@ -11,7 +11,7 @@ import sys
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[1]
 SOURCE=HERE.parent/'verano.ly'
-RANGES=[(10,19),(21,28),(32,37),(38,40),(64,66),(101,108),(113,116)]
+RANGES=[(10,19),(21,28),(32,37),(38,40),(55,63),(64,66),(101,108),(113,116)]
 RATE=44100
 PULSOS = 3
 SUBDIVISIONES = 4
