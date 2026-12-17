@@ -1,0 +1,21 @@
+{
+  "armadura": -2,
+  "recorrido": "55–63 · I posición · Mi natural en 57 y Si natural en 62–63",
+  "notas": [
+    [1, "Sol", "Do4", 3, "cruce"],
+    [1, "Re", "Re4", 0, "cruce"],
+    [1, "Re", "Mib4", 1, "cruce"],
+    [1, "Re", "Mi4", 1, "cruce"],
+    [1, "Re", "Fa4", 2, "cruce"],
+    [1, "La", "Sib4", 1, "cruce"],
+    [1, "La", "Si4", 1, "cruce"],
+    [1, "La", "Do5", 2, "cruce"],
+    [1, "La", "Re5", 3, "cruce"],
+    [1, "La", "Mib5", 4],
+    [1, "Mi", "Mi5", 0, "cruce"],
+    [1, "Mi", "Fa5", 1, "cruce"],
+    [1, "Mi", "Sol5", 2, "cruce"],
+    [1, "Mi", "La5", 3, "cruce"],
+    [1, "Mi", "Sib5", 4]
+  ]
+}

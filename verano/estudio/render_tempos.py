@@ -9,6 +9,7 @@ from runpy import run_path
 import shutil
 import sys
 import tempfile
+import zipfile
 
 from preparar_escalas import HERE, ROOT, check_click, click, run
 
@@ -66,6 +67,32 @@ def render(name, source_bpm, bpm, suffix):
               f'12 golpes de claqueta, MP4 {media["format"]["duration"]} s', flush=True)
 
 
+def package_study(entry):
+    """Agrupa todos los tempos para la descarga completa desde Git."""
+    base = entry['id']
+    folder = HERE / base
+    output = folder / entry['archivePath']
+    if output != folder / 'out' / f'{base}.zip':
+        raise ValueError(f'Ruta de descarga incorrecta en {base}')
+    files = [folder / f'{base}.midi', folder / 'out' / f'{base}.wav',
+             *sorted(folder.glob('*.ily')), folder / 'esquema-digitacion.json']
+    for video in entry['videos']:
+        files.append(folder / 'out' / f"{base}{video['suffix']}.mp4")
+        files.extend(folder / name for name in video['resources'].values())
+    with tempfile.TemporaryDirectory(dir=output.parent) as temp:
+        path = Path(temp) / output.name
+        with zipfile.ZipFile(path, 'w', zipfile.ZIP_DEFLATED) as archive:
+            for file in files:
+                archive.write(file, file.name)
+            archive.writestr('LEEME.txt', '\n'.join([
+                f"Verano · Violín · Compases {entry['startBar']}–{entry['endBarExclusive'] - 1}",
+                entry['preparation'], *entry['notes'],
+                'Conserva los archivos .ily junto a las fuentes .ly para compilar la partitura.',
+                'El WAV y los vídeos incluyen la claqueta. En el MIDI la entrada es un silencio.', ''
+            ]))
+        path.replace(output)
+
+
 def main():
     manifest = json.loads((HERE / 'segments.json').read_text())
     segments = {entry['id']: entry for entry in manifest['segments']}
@@ -82,6 +109,8 @@ def main():
             if video.get('suffix'):
                 bpm = round(source_bpm * video['ratio'])
                 render(name, source_bpm, bpm, video['suffix'])
+        if entry.get('archivePath'):
+            package_study(entry)
 
 
 if __name__ == '__main__':

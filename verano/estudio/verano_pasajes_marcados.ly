@@ -138,6 +138,7 @@ musica = \absolute {
   \set Score.proportionalNotationDuration = #(ly:make-moment 1/16)
   \override Score.SpacingSpanner.uniform-stretching = ##t
   \override Score.SpacingSpanner.strict-note-spacing = ##f
+  \mark \markup \box "Estudio 55-63"
   la''8\f[ re' re' re'' fa'' la''] | % 55
   sib''8[ re' re' re'' sol'' sib''] | % 56
   sib''8[ mi'! mi' mi''! sol'' sib''] | \break % 57
