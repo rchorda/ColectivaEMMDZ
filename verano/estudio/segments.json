@@ -438,6 +438,7 @@
           "ratio": 0.6666666666666666,
           "label": "Negra = 80",
           "path": "verano-estudio-80.mp4",
+          "fourLinePath": "verano-estudio-80-4-lineas.mp4",
           "resources": {
             "pdf": "verano-estudio-80.pdf",
             "source": "verano-estudio-80.ly",
@@ -449,6 +450,7 @@
           "ratio": 0.75,
           "label": "Negra = 90",
           "path": "verano-estudio-90.mp4",
+          "fourLinePath": "verano-estudio-90-4-lineas.mp4",
           "resources": {
             "pdf": "verano-estudio-90.pdf",
             "source": "verano-estudio-90.ly",
@@ -460,6 +462,7 @@
           "ratio": 0.8333333333333334,
           "label": "Negra = 100",
           "path": "verano-estudio-100.mp4",
+          "fourLinePath": "verano-estudio-100-4-lineas.mp4",
           "resources": {
             "pdf": "verano-estudio-100.pdf",
             "source": "verano-estudio-100.ly",
@@ -471,6 +474,7 @@
           "ratio": 0.9166666666666666,
           "label": "Negra = 110",
           "path": "verano-estudio-110.mp4",
+          "fourLinePath": "verano-estudio-110-4-lineas.mp4",
           "resources": {
             "pdf": "verano-estudio-110.pdf",
             "source": "verano-estudio-110.ly",
@@ -482,6 +486,7 @@
           "ratio": 1.0,
           "label": "Negra = 120",
           "path": "verano-estudio-120.mp4",
+          "fourLinePath": "verano-estudio-120-4-lineas.mp4",
           "resources": {
             "pdf": "verano-estudio-120.pdf",
             "source": "verano-estudio-120.ly",
@@ -490,9 +495,9 @@
           }
         }
       ],
-      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/d95cc3504fa314f4f0445e0a6b844d06ff9a8636/verano/",
+      "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/11f393cba24507c1dc5d6a8c6a04cfce70ee3609/verano/",
       "notes": [
-        "El compás activo aparece en amarillo. La línea siguiente se anticipa en gris y se activa en su sitio al cambiar de línea o de página. Durante los silencios, el contador indica la próxima entrada."
+        "Elige dos o cuatro líneas a cualquier tempo. El compás activo aparece en amarillo. La línea siguiente se anticipa en gris y se activa en su sitio al cambiar de línea o de página. Durante los silencios, el contador indica la próxima entrada."
       ]
     }
   ]
