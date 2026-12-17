@@ -203,6 +203,10 @@ También están disponibles los vídeos completos de [Verano](verano/estudio/com
 activo y sigue las repeticiones o los silencios múltiples donde figuran.
 El renderizador `render_compas_activo.py` usa LilyPond, Poppler, FFmpeg y Pillow.
 
+Para usar `render_doble_sistema.py` en partes de un
+pentagrama, adapta los inicios de sistema, los silencios, los márgenes de
+recorte y los tiempos del MIDI al PDF de cada edición.
+
 El primer ejercicio generado es [Celtic Carol, compases 52–59](celtic_carol/estudio/c052-c059/c052-c059.pdf),
 con [WAV](celtic_carol/estudio/c052-c059/out/c052-c059.wav) y
 [MP4](celtic_carol/estudio/c052-c059/out/c052-c059.mp4). Incluye las dos últimas
