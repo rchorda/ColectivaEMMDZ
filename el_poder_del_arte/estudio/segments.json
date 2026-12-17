@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "workSource": "../el_poder_del_arte_completo.ly",
+  "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/ba6d0fa1720cc6e435766a4e7c90312daa6d6fc8/el_poder_del_arte",
+  "workAudioMp3": true,
+  "pageFormat": "png",
+  "videoNote": "Edición de ensayo con sonido MIDI. Los 272 compases se iluminan al avanzar la música. La voz se presenta sin letra.",
+  "review": [
+    "Transcripción de oído con acompañamiento reducido. El tempo libre y la duración del acorde final son orientativos.",
+    "Queda por confirmar qué instrumento toca algunas líneas agudas en los compases 132–149, 180–189, 208–221 y 246–260."
+  ],
+  "segments": []
+}
