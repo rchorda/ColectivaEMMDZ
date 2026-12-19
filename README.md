@@ -204,14 +204,23 @@ activo y sigue las repeticiones o los silencios múltiples donde figuran.
 El renderizador `render_compas_activo.py` usa LilyPond, Poppler, FFmpeg y Pillow.
 
 En la [parte de violín de El poder del arte](el_poder_del_arte/el_poder_del_arte_violin.pdf)
-se alternan dos líneas fijas. La siguiente aparece en gris y se activa en el
+se alternan dos o cuatro líneas fijas. La siguiente aparece en gris y se activa en el
 mismo lugar al cambiar de línea o de página. El contador sigue cada silencio
 múltiple impreso e indica el compás de la próxima entrada.
 
 Con el PDF, MIDI y WAV de la edición completa y de la parte ya generados,
 `python3 el_poder_del_arte/video_violin.py` comprueba la correspondencia de
 las notas y genera en `el_poder_del_arte/out/` los vídeos de violín solo y
-con conjunto. Para usar `render_doble_sistema.py` en otras partes de un
+con conjunto. Añade `--lineas 4` para generar la vista de cuatro líneas
+sin sobrescribir los MP4 de dos líneas. Ambas vistas siguen los mismos
+272 compases, cambios de tempo y capítulos.
+
+| Audio | Dos líneas | Cuatro líneas |
+| --- | --- | --- |
+| Violín solo | [MP4](el_poder_del_arte/out/el_poder_del_arte_violin.mp4) | [MP4](el_poder_del_arte/out/el_poder_del_arte_violin-4-lineas.mp4) |
+| Violín con conjunto | [MP4](el_poder_del_arte/out/el_poder_del_arte_violin_con_conjunto.mp4) | [MP4](el_poder_del_arte/out/el_poder_del_arte_violin_con_conjunto-4-lineas.mp4) |
+
+Para usar `render_doble_sistema.py` en otras partes de un
 pentagrama, adapta los inicios de sistema, los silencios, los márgenes de
 recorte y los tiempos del MIDI al PDF de cada edición.
 

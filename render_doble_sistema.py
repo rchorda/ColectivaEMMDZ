@@ -114,7 +114,6 @@ def four_lines(systems, folder, bpm, hints, *, title, part, crops, heading_box=N
     draw = ImageDraw.Draw(template)
     draw.text((51, 41), title, INK, head, anchor='lm')
     draw.text((1866, 41), part, ACCENT, normal, anchor='rm')
-    draw.text((1866, 1036), f'{bpm} bpm', INK, normal, anchor='rm')
     draw.rectangle((0, 1073, WIDTH, HEIGHT), RULE)
     for r in range(5):
         y = 79 + 230*r
@@ -165,6 +164,8 @@ def four_lines(systems, folder, bpm, hints, *, title, part, crops, heading_box=N
             image.paste(crop(current, score), position)
             draw = ImageDraw.Draw(image)
             count = f'Compás {n} de {total}' if n else 'Claqueta'
+            tempo = bpm[max(0, n-1)] if isinstance(bpm, (list, tuple)) else bpm
+            draw.text((1866, 1036), f'{tempo} bpm', INK, normal, anchor='rm')
             draw.text((51, 1036), count, INK, label, anchor='lm')
             draw.text((960, 1036), hints.get(n, ''), ACCENT, normal, anchor='mm')
             draw.rectangle((0, 1073, round(WIDTH*n/total), HEIGHT), ACCENT)

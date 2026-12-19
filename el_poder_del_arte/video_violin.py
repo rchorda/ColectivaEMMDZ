@@ -1,10 +1,11 @@
 """Renderizar desde el PDF, MIDI y WAV de violín y la mezcla de la obra completa."""
+import argparse
 from itertools import accumulate
 from pathlib import Path
 import tempfile
 
 from video_completo import AUDIO, BASE, LENGTHS, encode, font, midi_events, run, seconds_at, timing
-from render_doble_sistema import frames, read_page
+from render_doble_sistema import four_lines, frames, read_page
 
 SOURCE = BASE.with_name('el_poder_del_arte_violin')
 SOLO = AUDIO.with_name(SOURCE.name + '.wav')
@@ -45,7 +46,7 @@ def rest_hints():
     return hints
 
 
-def prepare(folder):
+def prepare(folder, lines=2):
     check_part()
     times, bpm = timing()
     run('lilypond', '-dbackend=svg', '-dno-point-and-click', '-o', folder/'map',
@@ -57,20 +58,30 @@ def prepare(folder):
                                  starts, RESTS, first_inset=lambda n: 8.8 if n == 1 else 6,
                                  margins=(80, 80), above=205, below=134,
                                  first_above=(116, 182, 166)[page-1]))
-    frames(systems, folder, title='El poder del arte', part='Robe   ·   Violín',
-           bpm=bpm, font=font, hints=rest_hints())
+    options = dict(title='El poder del arte', part='Robe   ·   Violín', bpm=bpm, hints=rest_hints())
+    if lines == 4:
+        # Mantener la escala en las tres páginas y dejar espacio para las indicaciones altas.
+        crops = {}
+        for system in systems:
+            ink = system.active.convert('L').point(lambda x: 255 if x < 235 else 0)
+            top = min(system.active.height - 240, ink.getbbox()[1] - 5)
+            crops[system.start] = (top, 240, 1640)
+        four_lines(systems, folder, crops=crops, **options)
+    else:
+        frames(systems, folder, font=font, **options)
     return times
 
 
-def videos(folder, times):
+def videos(folder, times, lines=2):
     # FluidSynth deja colas de distinta duración en las dos mezclas.
     pad = times[-1] - float(run('soxi', '-D', SOLO))
     if not 0 <= pad < 5:
         raise ValueError('Comprobar la duración de la pista de violín')
     padded = folder/'violin.wav'
     run('sox', SOLO, padded, 'pad', '0', str(pad))
-    solo = SOLO.with_suffix('.mp4')
-    ensemble = SOLO.with_name(SOURCE.name + '_con_conjunto.mp4')
+    suffix = '-4-lineas.mp4' if lines == 4 else '.mp4'
+    solo = SOLO.with_name(SOURCE.name + suffix)
+    ensemble = SOLO.with_name(SOURCE.name + '_con_conjunto' + suffix)
     encode(folder, times, audio=padded, output=solo, title='El poder del arte · Violín solo')
     run('ffmpeg', '-v', 'error', '-i', solo, '-i', AUDIO, '-map', '0:v', '-map', '1:a',
         '-map_chapters', '0', '-map_metadata', '0', '-c:v', 'copy', '-c:a', 'aac',
@@ -80,6 +91,9 @@ def videos(folder, times):
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--lineas', type=int, choices=(2, 4), default=2)
+    lines = parser.parse_args().lineas
     with tempfile.TemporaryDirectory(dir=SOLO.parent) as tmp:
         folder = Path(tmp)
-        videos(folder, prepare(folder))
+        videos(folder, prepare(folder, lines), lines)
