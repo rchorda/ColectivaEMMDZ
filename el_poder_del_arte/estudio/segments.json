@@ -7,16 +7,17 @@
     },
     "el_poder_del_arte_violin.ly": {
       "title": "El poder del arte · Violín",
+      "videoDownloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/3825ffc5901765080ad7d20c9d66bea792b7b710/el_poder_del_arte",
       "downloadBase": "https://raw.githubusercontent.com/rchorda/ColectivaEMMDZ/832dbdeed8de18643fe7e8e27662edbec91e295c/el_poder_del_arte",
       "workAudioMp3": true,
       "pageFormat": "png",
-      "videoNote": "Cambia de audio sin perder el compás. La línea gris anticipa lo que viene y se activa sin moverse. Durante los silencios, el contador indica cuándo vuelves a tocar.",
+      "videoNote": "Puedes cambiar de audio o de vista sin perder el compás. La siguiente línea aparece en gris y se activa sin moverse. Durante los silencios, el contador indica cuándo vuelves a tocar.",
       "videoVersions": [
-        {"id": "solo", "label": "Violín solo", "suffix": ""},
-        {"id": "conjunto", "label": "Violín con conjunto", "suffix": "_con_conjunto"}
+        {"id": "solo", "label": "Violín solo", "suffix": "", "fourLineSuffix": "-4-lineas"},
+        {"id": "conjunto", "label": "Violín con conjunto", "suffix": "_con_conjunto", "fourLineSuffix": "_con_conjunto-4-lineas"}
       ],
       "review": [
-        "Parte de violín de la edición revisada el 17 de diciembre de 2026. Los dos vídeos recorren los mismos 272 compases con audio sintetizado.",
+        "Parte de violín de la edición revisada el 17 de diciembre de 2026. Las cuatro versiones recorren los mismos 272 compases con audio sintetizado.",
         "Las indicaciones «aprox.» y «¿violín?» señalan dudas de transcripción o de atribución. Algunos silencios corresponden a pasajes donde el violín no se distingue en la mezcla."
       ]
     }
