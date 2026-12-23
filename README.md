@@ -194,6 +194,19 @@ los comandos, el formato de los datos y los criterios de comparación.
 El enlace `.agents/skills/lilypond-desde-audio` apunta a
 `skills/lilypond-desde-audio/`.
 
+## Partichelas y vídeos de estudio
+
+La skill [lilypond-partichelas](skills/lilypond-partichelas/SKILL.md) enlaza la
+transcripción por voces con la preparación de las partes y sus vídeos.
+Cada partichela puede escucharse con su propia síntesis o con la grabación
+de referencia. Las dos versiones comparten la imagen y la posición musical.
+El manifiesto agrupa las partes en el índice de estudio de la general y las
+clasifica como Estudios en la biblioteca local.
+
+> Usa $lilypond-partichelas para preparar este pasaje con sus partes,
+> los vídeos de estudio individuales y la grabación. Conserva los vídeos
+> anteriores y añade el resultado al catálogo local.
+
 ## Segmentos de estudio con Codex
 
 La skill [lilypond-estudio](skills/lilypond-estudio/SKILL.md) prepara
@@ -211,7 +224,7 @@ realmente incluidos: este ejemplo se guarda en `celtic_carol/estudio/c052-c059/`
 La fuente, PDF y MIDI quedan en esa carpeta; WAV y MP4, en su `out/`.
 La skill contiene instrucciones reutilizables y un caso de referencia;
 no incorpora todavía un extractor automático general.
-Las tres skills se descubren desde la raíz del checkout mediante los enlaces
+Las cuatro skills se descubren desde la raíz del checkout mediante los enlaces
 de `.agents/skills/`. Sus instrucciones y referencias están en el repositorio.
 En Cloud, comprueba los binarios de renderizado en una tarea del entorno
 publicado. Si faltan, instálalos y prueba el flujo en la edición del entorno
@@ -374,6 +387,29 @@ Las partituras de Robe se conservan en `el_poder_del_arte/` y las pruebas de
 oído en `pruebas_oido/robe_el_poder_del_arte/`. Ambas carpetas son privadas y
 están excluidas de Git, al igual que `nina/`. Las indicaciones para generar
 los vídeos de Robe están en el README de la propia obra.
+
+### Acceso temporal desde el móvil o la tableta
+
+1. Conecta el dispositivo a la misma red privada que el Mac. Haz doble clic
+   en [Entre cuerdas WiFi.command](Entre%20cuerdas%20WiFi.command) en el Mac.
+2. Escanea el QR del panel que se abre en el navegador. Si cierras la pestaña,
+   vuelve a abrir la dirección del panel que muestra Terminal.
+3. Mantén el Mac despierto y la ventana de Terminal abierta. Para terminar,
+   pulsa **Cerrar acceso wifi** en el panel o `Ctrl+C` en Terminal.
+
+El enlace dura 24 horas como máximo. Al volver a ejecutar este lanzador se
+genera otro QR y deja de funcionar el anterior. El lanzador habitual
+`Entre cuerdas.command` mantiene su acceso independiente en el Mac.
+
+Usa una red de confianza. El acceso es por HTTP y cualquier persona de la
+misma subred con el enlace puede consultar y descargar **toda la biblioteca**,
+incluidas las obras privadas. El QR se genera en el Mac con Swift y Core Image.
+El panel solo se abre en el Mac. La biblioteca se sirve en el puerto 8766 de
+la interfaz wifi o, si no está disponible, de la conexión Ethernet al router.
+Si cambias de red, cierra la sesión y vuelve a abrir el lanzador.
+
+El catálogo se reutiliza por defecto. Para regenerarlo antes de compartirlo
+ejecuta `./"Entre cuerdas WiFi.command" --actualizar` desde la raíz del proyecto.
 
 ### Catálogo de Sites
 

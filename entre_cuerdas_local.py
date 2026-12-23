@@ -45,9 +45,9 @@ class LibraryHandler(BaseHTTPRequestHandler):
         super().end_headers()
 
     def do_GET(self):
-        host = f'{HOST}:{self.server.server_port}'
-        if self.server.server_port == 80:
-            host = HOST
+        host = self.server.server_address[0]
+        if self.server.server_port != 80:
+            host += f':{self.server.server_port}'
         if (self.headers.get_all('Host') != [host] or
                 self.headers.get('Origin', 'http://' + host) != 'http://' + host):
             return self.send_error(403)
@@ -118,6 +118,14 @@ def already_running(port):
         connection.close()
 
 
+def prepare_library(update=False):
+    if WWW.resolve() != WWW:
+        raise ValueError('La carpeta local no puede ser un enlace simbólico.')
+    if update or not (WWW / 'catalog.json').is_file():
+        importer = ROOT / 'sites' / 'entre-cuerdas' / 'scripts' / 'sync-library.py'
+        subprocess.run([sys.executable, str(importer), '--local'], cwd=ROOT, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--puerto', type=int, default=8765, help='Puerto local (8765 por defecto)')
@@ -126,11 +134,10 @@ def main():
     args = parser.parse_args()
     if not 1 <= args.puerto <= 65535:
         parser.error('Elige un puerto entre 1 y 65535.')
-    if WWW.resolve() != WWW:
-        parser.error('La carpeta local no puede ser un enlace simbólico.')
-    if args.actualizar or not (WWW / 'catalog.json').is_file():
-        importer = ROOT / 'sites' / 'entre-cuerdas' / 'scripts' / 'sync-library.py'
-        subprocess.run([sys.executable, str(importer), '--local'], cwd=ROOT, check=True)
+    try:
+        prepare_library(args.actualizar)
+    except ValueError as error:
+        parser.error(str(error))
     url = f'http://{HOST}:{args.puerto}/'
     try:
         server = ThreadingHTTPServer((HOST, args.puerto), LibraryHandler)

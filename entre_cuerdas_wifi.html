@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entre cuerdas · Acceso wifi</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; min-height: 100svh; display: grid; place-items: center; padding: 1.3rem;
+  background: #f8f6f0; color: #292e2a; font: 1rem/1.5 system-ui, sans-serif }
+main { width: min(100%, 56rem) }
+header, footer { display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; flex-wrap: wrap; padding: 1rem 0 }
+header { border-bottom: 1px solid #d5d7ca; font: 2rem Georgia, serif }
+header span { color: #42584a; font: 600 .875rem system-ui, sans-serif; display: flex; align-items: center; gap: .55rem }
+header span::before { content: ''; width: .55rem; height: .55rem; border-radius: 50%; background: #477656 }
+section { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1fr);
+  gap: clamp(1.6rem, 5vw, 3.5rem); align-items: center; padding: clamp(1.6rem, 4vw, 3.4rem) 0 }
+img { display: block; width: min(100%, 25rem); justify-self: center; image-rendering: pixelated;
+  border: 1px solid #dedfd3; border-radius: .5rem; box-shadow: 0 8px 26px #473c2510 }
+h1 { font: 400 clamp(2.4rem, 5.5vw, 3.8rem)/1.04 Georgia, serif; letter-spacing: -.035em; margin: 0 }
+p { margin: 1rem 0 }
+a { color: #88432f; overflow-wrap: anywhere; text-underline-offset: .2em }
+.expiry { color: #435347; font-weight: 600; margin-bottom: 0 }
+footer { border-top: 1px solid #d5d7ca; color: #535b52; font-size: .925rem }
+button { background: transparent; color: #88432f; border: 1px solid currentColor; padding: .7rem 1rem;
+  border-radius: .25rem; cursor: pointer; font: inherit; font-weight: 600 }
+button:hover { background: #88432f; color: white }
+@media(max-width: 670px) {
+  section { grid-template-columns: minmax(0, 1fr) }
+  img { width: min(85%, 19rem) }
+  header { font-size: 1.6rem }
+}
+</style>
+</head>
+<body>
+<main>
+  <header>entre cuerdas <span>Acceso wifi</span></header>
+  <section>
+    <img alt="Código QR de acceso a la biblioteca privada" src="data:image/png;base64,@@PNG@@">
+    <div>
+      <h1>Abre la biblioteca en tu dispositivo</h1>
+      <p>Conecta el móvil o la tableta a la misma red que el Mac y escanea el código con la cámara.</p>
+      <p>Quien tenga este enlace en tu red podrá ver y descargar también las partituras privadas.</p>
+      <a href="@@URL@@" target="_blank" rel="noopener noreferrer">@@URL@@</a>
+      <p class="expiry">Válido hasta el @@EXPIRY@@</p>
+    </div>
+  </section>
+  <footer>
+    Mantén el Mac despierto y la ventana de Terminal abierta.
+    <form method="post"><button type="submit">Cerrar acceso wifi</button></form>
+  </footer>
+</main>
+</body>
+</html>

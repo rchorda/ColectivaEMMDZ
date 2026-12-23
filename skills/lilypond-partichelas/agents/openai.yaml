@@ -1,0 +1,4 @@
+interface:
+  display_name: "Partichelas de estudio en Entre cuerdas"
+  short_description: "De una grabación a partes y vídeos de estudio locales"
+  default_prompt: "Usa $lilypond-partichelas para preparar las partichelas de esta obra con sus vídeos sincronizados de estudio y añadirlas a mi catálogo local."
