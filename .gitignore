@@ -6,6 +6,13 @@ __pycache__/
 *.pyc
 /tmp/
 
+# Entre cuerdas. Material privado y copia local del catálogo.
+/.entre-cuerdas-local/
+/privadas/
+/nina/
+/el_poder_del_arte/
+/pruebas_oido/robe_el_poder_del_arte/
+
 # El sitio tiene su propio repositorio y remoto en Sites.
 /sites/entre-cuerdas/
 
