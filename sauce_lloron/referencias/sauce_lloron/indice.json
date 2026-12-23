@@ -1,0 +1,20 @@
+[
+  {
+    "archivo": "87d6ba68a9f66108c982ec69f53889fc5e1a73acd3d53058e8d4953ac7e385bc.jpg",
+    "sha256": "87d6ba68a9f66108c982ec69f53889fc5e1a73acd3d53058e8d4953ac7e385bc",
+    "nombreOriginal": "1-Foto-1.jpg",
+    "fecha": "2026-12-12",
+    "titulo": "Partitura general, páginas 1 y 2 · toma 1",
+    "parte": "Violín 1 y dos pentagramas de Violín 2",
+    "compases": "1–27"
+  },
+  {
+    "archivo": "f50b5b941e117e87610cbbe0f08759323b2ad9b52f6e6d436a846253e18d64d5.jpg",
+    "sha256": "f50b5b941e117e87610cbbe0f08759323b2ad9b52f6e6d436a846253e18d64d5",
+    "nombreOriginal": "2-Foto-2.jpg",
+    "fecha": "2026-12-12",
+    "titulo": "Partitura general, páginas 1 y 2 · toma 2",
+    "parte": "Violín 1 y dos pentagramas de Violín 2",
+    "compases": "1–27"
+  }
+]

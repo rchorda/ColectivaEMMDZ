@@ -1,0 +1,4 @@
+interface:
+  display_name: "LilyPond · Transcripción desde audio"
+  short_description: "Dos escuchas independientes y evaluación final de la partitura"
+  default_prompt: "Usa $lilypond-desde-audio para transcribir esta grabación en dos escuchas a ciegas con agentes independientes y reservar la partitura original para la evaluación final."

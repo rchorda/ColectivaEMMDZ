@@ -136,7 +136,9 @@ cualquier desfase con la foto. El original se conserva byte por byte en
 `<obra>/referencias/<nombre-de-la-fuente>/`, con su nombre de origen, fecha de
 alta y huella SHA-256 en `indice.json`. Dos fotos diferentes con el mismo
 nombre se conservan por separado. Repetir el comando para la misma foto permite
-completar sus datos. Incluye la carpeta y el índice en Git con la obra.
+completar sus datos. Incluye la carpeta y el índice en Git solo si la obra y
+sus referencias se pueden compartir. Para ediciones privadas usa `--local`
+al importar las imágenes y mantenlas junto a sus fuentes privadas.
 
 El comando usa Python 3, ImageMagick 7 (`magick`) y Poppler para los PDF.
 Admite JPEG, PNG, WebP, HEIC, TIFF y PDF. La web muestra el PDF original completo
@@ -152,7 +154,7 @@ cd sites/entre-cuerdas
 python3 scripts/sync-library.py --work intermezzo --solo-referencias
 ```
 
-Publica la actualización en el sitio existente. Las imágenes se consultan en
+En las ediciones públicas, publica la actualización en el sitio existente. Las imágenes se consultan en
 **Referencias** dentro de la ficha y, desde los ejercicios, mediante el enlace
 **Imágenes de referencia**.
 
@@ -171,6 +173,27 @@ La skill distingue errores confirmados, lecturas pendientes y diferencias
 entre ediciones. Es un procedimiento de trabajo, no un OCR automático.
 Para preparar ejercicios desde una fuente ya transcrita, usa `lilypond-estudio`.
 
+## Transcripción de oído con Codex
+
+La skill [lilypond-desde-audio](skills/lilypond-desde-audio/SKILL.md) prepara
+dos escuchas independientes de una misma grabación autorizada. Cada agente
+parte de un historial vacío y recibe solo el audio y la lista de voces.
+Cada uno guarda su LilyPond, PDF, MIDI, registro y dudas por compás.
+Tras cerrar las dos lecturas se puede preparar una tercera versión de consenso
+volviendo al audio. La partitura original se abre solo para la evaluación final.
+
+> Usa $lilypond-desde-audio con esta grabación de *El poder del arte*.
+> Saca el violín en dos escuchas a ciegas y prepara una propuesta de consenso.
+> Al final, compara con nuestra partitura de ensayo sin sobrescribirla.
+
+Para revisar una obra necesitamos una grabación independiente de su MIDI.
+Si solo tenemos la edición de ensayo, el informe indica diferencias y dudas
+pendientes de comprobar. Para medir aciertos hace falta una referencia fiable.
+El [procedimiento](skills/lilypond-desde-audio/references/flujo.md) incluye
+los comandos, el formato de los datos y los criterios de comparación.
+El enlace `.agents/skills/lilypond-desde-audio` apunta a
+`skills/lilypond-desde-audio/`.
+
 ## Segmentos de estudio con Codex
 
 La skill [lilypond-estudio](skills/lilypond-estudio/SKILL.md) prepara
@@ -188,8 +211,8 @@ realmente incluidos: este ejemplo se guarda en `celtic_carol/estudio/c052-c059/`
 La fuente, PDF y MIDI quedan en esa carpeta; WAV y MP4, en su `out/`.
 La skill contiene instrucciones reutilizables y un caso de referencia;
 no incorpora todavía un extractor automático general.
-Las dos skills se descubren desde la raíz del checkout, tanto en el Mac como
-en Codex Cloud. Sus instrucciones y referencias están en el repositorio.
+Las tres skills se descubren desde la raíz del checkout mediante los enlaces
+de `.agents/skills/`. Sus instrucciones y referencias están en el repositorio.
 En Cloud, comprueba los binarios de renderizado en una tarea del entorno
 publicado. Si faltan, instálalos y prueba el flujo en la edición del entorno
 antes de republicarlo. En Cloud puedes cotejar las referencias versionadas
@@ -314,7 +337,60 @@ el tempo, por lo que la duración total no es un múltiplo exacto del MP4 origin
 
 El sitio de partituras se mantiene en un repositorio independiente, situado localmente en `sites/entre-cuerdas/`. Su README contiene el detalle del sitio. Reúne PDF, audio de estudio, fuentes LilyPond e inclusiones, además de un cuaderno de trucos y una guía para seguir editando con Codex y LilyPond Maestro.
 
-Sitio publicado: [Entre cuerdas](https://entre-cuerdas-archivo.rchorda.chatgpt.site). El catálogo tiene acceso público.
+### Biblioteca local
+
+En el Mac, haz doble clic en [Entre cuerdas.command](Entre%20cuerdas.command).
+Se abre [Entre cuerdas local](http://127.0.0.1:8765/). Deja la ventana de
+Terminal abierta mientras estudias y pulsa `Ctrl+C` en ella para cerrar el
+servidor. También puedes iniciar la biblioteca desde la raíz del proyecto.
+
+```bash
+python3 entre_cuerdas_local.py --abrir
+```
+
+El primer arranque genera la biblioteca. Los siguientes reutilizan la última
+copia. Tras cambiar fuentes o añadir obras, ejecuta desde la raíz
+`./"Entre cuerdas.command" --actualizar`. Si ya tienes abierto el servidor,
+también puedes regenerar el catálogo y recargar la página.
+
+```bash
+python3 sites/entre-cuerdas/scripts/sync-library.py --local
+```
+
+La portada enlaza a [Nina](http://127.0.0.1:8765/#partitura/nina) y a
+[El poder del arte](http://127.0.0.1:8765/#partitura/el-poder-del-arte-violin).
+Usa **Solo locales** para filtrar y **Partitura o parte instrumental** para
+cambiar de edición. El servidor escucha en la dirección local del equipo y
+solo sirve `.entre-cuerdas-local/www/`. Los PDF, audios, vídeos, fuentes y
+ejercicios se leen del disco. Los enlaces a canales oficiales y documentación
+externa sí necesitan Internet. Las notas y los marcadores se guardan por
+navegador y dirección, con datos separados de los de Sites.
+
+Guarda las nuevas partituras privadas en `privadas/<obra>/`, con la misma
+estructura que las obras convencionales y nombres base distintos para cada
+parte. Las fuentes privadas y la biblioteca generada se excluyen de Git.
+Conserva una copia privada de los originales si cambias de equipo.
+Las partituras de Robe se conservan en `el_poder_del_arte/` y las pruebas de
+oído en `pruebas_oido/robe_el_poder_del_arte/`. Ambas carpetas son privadas y
+están excluidas de Git, al igual que `nina/`. Las indicaciones para generar
+los vídeos de Robe están en el README de la propia obra.
+
+### Catálogo de Sites
+
+[Entre cuerdas en Sites](https://entre-cuerdas-archivo.rchorda.chatgpt.site)
+tiene acceso público. La selección de partituras se mantiene en
+`sites/entre-cuerdas/scripts/partituras-publicas.txt`. Una nueva edición queda
+fuera de Sites hasta que se incluya expresamente en esa lista. Revisa también
+sus variantes, estudios, inclusiones y referencias.
+
+**Partituras de uso local.** En Sites se prepara una única ficha de escucha
+por obra, como [Nina](https://entre-cuerdas-archivo.rchorda.chatgpt.site/#partitura/nina)
+y [El poder del arte](https://entre-cuerdas-archivo.rchorda.chatgpt.site/#partitura/el-poder-del-arte).
+Verifica el intérprete y la grabación en su canal oficial de YouTube. Añade
+solo los metadatos y ese enlace a `sites/entre-cuerdas/scripts/fichas-escucha.json`.
+Si no hay un enlace oficial confirmado, deja la ficha pendiente. Las partes,
+estudios, imágenes y demás archivos de la obra permanecen en la biblioteca
+local, fuera de GitHub y de la lista de partituras públicas.
 
 Los segmentos se consultan desde **Estudio** en el menú del sitio y desde la
 ficha de su obra, mediante el acceso **Segmentos de estudio** y la pestaña
@@ -326,14 +402,15 @@ descargas. El catálogo incorpora los segmentos declarados en
 manifiesto antes de importar y publicar el sitio. Las fuentes y los medios
 locales siguen siendo los originales del proyecto.
 
-Para actualizar el catálogo a partir de los originales:
+Para preparar y verificar la copia que se podrá publicar en Sites, ejecuta
 
 ```bash
 cd sites/entre-cuerdas
 python3 scripts/sync-library.py
+python3 scripts/sync-library.py --check
 ```
 
-La actualización del catálogo es local. Para que aparezca en la web, pedir a Codex que publique el sitio existente con Sites, conservando su configuración y permisos. Los detalles del flujo y sus comprobaciones están en el README del sitio.
+Estos comandos preparan `dist/`. Para que el cambio aparezca en la web, pedir a Codex que publique el sitio existente con Sites, conservando su configuración y permisos. Los detalles del flujo y sus comprobaciones están en el README del sitio.
 
 El importador admite las carpetas por obra, busca el audio en su `out/` y
 conserva los identificadores de las fichas existentes. La reorganización local
@@ -352,7 +429,7 @@ La carpeta del sitio está excluida mediante el `.gitignore` del proyecto princi
 
 ### Trabajo habitual
 
-1. Editar, revisar y guardar las partituras en este proyecto. Crear los commits y enviarlos a `origin/develop` en GitHub.
+1. Editar, revisar y guardar las partituras en este proyecto. Incluir en los commits para `origin/develop` de GitHub únicamente los materiales que se pueden compartir.
 2. Cuando una edición deba aparecer en la web, actualizar el catálogo dentro de `sites/entre-cuerdas/` y revisar el resultado.
 3. Pedir a Codex que sincronice y publique **el sitio existente** con Sites. Ese flujo guarda los cambios en el remoto del sitio y despliega su versión. No crear otro sitio ni cambiar su `project_id`.
 
@@ -362,6 +439,6 @@ El remoto de Sites utiliza credenciales temporales obtenidas mediante las herram
 
 ### Recuperar el sitio en otro equipo
 
-Clonar ColectivaEMMDZ desde GitHub recupera las partituras y los scripts. Para recuperar también la web, abrir en Codex el sitio existente `appgprj_6adb02b2bda081918fa8614d830a1074` y pedir que restaure su repositorio en `sites/entre-cuerdas/`, usando las herramientas de Sites. Son dos recuperaciones independientes; no hace falta registrar un nuevo sitio.
+Clonar ColectivaEMMDZ desde GitHub recupera las partituras y los scripts versionados. Para recuperar también la web, abrir en Codex el sitio existente `appgprj_6adb02b2bda081918fa8614d830a1074` y pedir que restaure su repositorio en `sites/entre-cuerdas/`, usando las herramientas de Sites. Son dos recuperaciones independientes; no hace falta registrar un nuevo sitio.
 
 Los directorios temporales, los metadatos de macOS y el MP4 vacío de un render fallido quedan fuera del control de versiones. Las fuentes y los resultados de renderizado útiles mantienen el criterio de archivo que ya utilizaba el proyecto.
