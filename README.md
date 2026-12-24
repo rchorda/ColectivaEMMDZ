@@ -430,6 +430,17 @@ tiene acceso público. La selección de partituras se mantiene en
 fuera de Sites hasta que se incluya expresamente en esa lista. Revisa también
 sus variantes, estudios, inclusiones y referencias.
 
+Los MP4 de lectura de obras públicas y sus mapas `*.mp4.lectura.json` están
+en `<obra>/estudio/lectura/`. La pestaña [Vídeos](https://entre-cuerdas-archivo.rchorda.chatgpt.site/#videos)
+los reproduce desde un commit concreto de GitHub. Tras verificar y subir los
+archivos públicos, sigue el apartado «Vídeos de lectura» del README de Sites
+para actualizar los enlaces. Las copias del Mac funcionan sin conexión.
+
+Usa frecuencia de imagen constante y comprueba la duración de cada compás
+con la claqueta y el mapa de tempo. En los tramos regulares conviene usar un
+número entero de fotogramas por compás. El cambio de sistema debe coincidir
+con el inicio del compás aunque la línea se vea antes en gris.
+
 **Partituras de uso local.** En Sites se prepara una única ficha de escucha
 por obra, como [Nina](https://entre-cuerdas-archivo.rchorda.chatgpt.site/#partitura/nina)
 y [El poder del arte](https://entre-cuerdas-archivo.rchorda.chatgpt.site/#partitura/el-poder-del-arte).

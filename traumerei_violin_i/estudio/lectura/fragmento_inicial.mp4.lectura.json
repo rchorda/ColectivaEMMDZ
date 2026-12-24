@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "key": "traumerei-violin-i",
+  "part": "Violín I",
+  "mode": "Parte sola",
+  "tempo": "Vídeo de la obra",
+  "section": "Fragmento inicial",
+  "layout": "",
+  "times": [
+    0.0,
+    0.833333,
+    4.166667,
+    7.5,
+    10.833333
+  ],
+  "first": 1,
+  "labels": [
+    "Anacrusa",
+    "Compás 1 de 4",
+    "Compás 2 de 4",
+    "Compás 3 de 4",
+    "Compás 4 de 4"
+  ],
+  "duration": 17.071995,
+  "sha256": "3054199c11a374fa07f0dbe0e66fa7513938618985f54f0f5e609afb6e318111"
+}

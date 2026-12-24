@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "key": "celtic-carol",
+  "part": "Violín I",
+  "mode": "Parte sola",
+  "tempo": "Negra con puntillo = 60 · 100 %",
+  "section": "Compases 52–59",
+  "layout": "",
+  "times": [
+    2.0,
+    4.0,
+    6.0,
+    8.0,
+    10.0,
+    12.0,
+    14.0,
+    16.0
+  ],
+  "first": 52,
+  "duration": 20.933333,
+  "sha256": "9e9d8981c5a178cfe5b72b0604ec68f8a17837fc7d76c396a4778a74410a7558"
+}

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "key": "verano",
+  "part": "Violín",
+  "mode": "Parte sola",
+  "tempo": "Negra = 100 · 83 %",
+  "section": "Compases 113–116",
+  "layout": "",
+  "times": [
+    1.8,
+    3.6,
+    5.4,
+    7.2
+  ],
+  "first": 113,
+  "duration": 11.001995,
+  "sha256": "0333e20dce95f737cebfcc6ff46121e2aed994fa8632baee31c1bbf019baf678"
+}
