@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "sha256": "b42d7d86182889b05b46d58ed0079bea71661b17e4cbbf3a3103648a5abec383",
+  "duration": 37.083333,
+  "times": [
+    0.0,
+    2.666667,
+    5.333333,
+    8.0,
+    10.666667,
+    13.333333,
+    16.0,
+    18.666667,
+    21.333333,
+    24.0,
+    26.666667,
+    29.333333,
+    32.0
+  ],
+  "first": 1,
+  "key": "vivalavida",
+  "section": "Obra completa",
+  "part": "Violín",
+  "mode": "Parte sola",
+  "tempo": "",
+  "layout": "",
+  "labels": [
+    "Compás 1",
+    "Compás 2",
+    "Compás 3",
+    "Compás 4",
+    "Compás 5",
+    "Compás 6",
+    "Compás 7",
+    "Compás 8",
+    "Compás 9",
+    "Compás 10",
+    "Compás 11",
+    "Compás 12",
+    "Compás 13"
+  ]
+}

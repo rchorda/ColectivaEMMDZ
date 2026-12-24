@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "sha256": "dd7b78e5cb1275e8c6842137978fbdb89f0676d894fdce34a902ededd7939a4f",
+  "duration": 31.72,
+  "times": [
+    0.0,
+    2.4,
+    4.8,
+    7.2,
+    9.6,
+    12.0,
+    14.4,
+    16.8,
+    19.2,
+    21.6,
+    24.0,
+    26.4
+  ],
+  "first": 1,
+  "key": "anonimo-twinkle-twinkle-little-star",
+  "section": "Obra completa",
+  "part": "Violín",
+  "mode": "Parte sola",
+  "tempo": "",
+  "layout": "",
+  "labels": [
+    "Compás 1",
+    "Compás 2",
+    "Compás 3",
+    "Compás 4",
+    "Compás 5",
+    "Compás 6",
+    "Compás 7",
+    "Compás 8",
+    "Compás 9",
+    "Compás 10",
+    "Compás 11",
+    "Compás 12"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "sha256": "2ea167a6186f5b0ba2098bf4bc11782fa98c04de316526df9c271ac9d3e03649",
+  "duration": 41.0,
+  "times": [
+    0.0,
+    3.0,
+    6.0,
+    9.0,
+    12.0,
+    15.0,
+    18.0,
+    21.0,
+    24.0,
+    27.0,
+    30.0,
+    33.0,
+    36.0
+  ],
+  "first": 1,
+  "key": "iii-posizione-15",
+  "section": "Obra completa",
+  "part": "Violín",
+  "mode": "Parte sola",
+  "tempo": "",
+  "layout": "",
+  "labels": [
+    "Compás 1",
+    "Compás 2",
+    "Compás 3",
+    "Compás 4",
+    "Compás 5",
+    "Compás 6",
+    "Compás 7",
+    "Compás 8",
+    "Compás 9",
+    "Compás 10",
+    "Compás 11",
+    "Compás 12",
+    "Compás 13"
+  ]
+}

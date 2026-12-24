@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "sha256": "181d7f8dc910088064a2d263daa0f7544237da5f29909cd0b17c67b96aaacf0b",
+  "duration": 50.916667,
+  "times": [
+    0.0,
+    4.0,
+    8.0,
+    12.0,
+    16.0,
+    20.0,
+    24.0,
+    28.0,
+    32.0,
+    36.0,
+    40.0,
+    44.0
+  ],
+  "first": 1,
+  "key": "prueba-kaiser11",
+  "section": "Obra completa",
+  "part": "Violín",
+  "mode": "Parte sola",
+  "tempo": "",
+  "layout": "",
+  "labels": [
+    "Compás 1",
+    "Compás 2",
+    "Compás 3",
+    "Compás 4",
+    "Compás 5",
+    "Compás 6",
+    "Compás 7",
+    "Compás 8",
+    "Compás 9",
+    "Compás 10",
+    "Compás 11",
+    "Compás 12"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "sha256": "5ba6657a888df788ae13e0cb8b35cf2332ef08456a1708b1d98d70c8761f82a6",
+  "duration": 22.916667,
+  "times": [
+    0.0,
+    2.5,
+    5.0,
+    7.5,
+    10.0,
+    12.5,
+    15.0,
+    17.5
+  ],
+  "first": 1,
+  "key": "violin-re-mayor",
+  "section": "Obra completa",
+  "part": "Violín",
+  "mode": "Parte sola",
+  "tempo": "",
+  "layout": "",
+  "labels": [
+    "Compás 1",
+    "Compás 2",
+    "Compás 3",
+    "Compás 4",
+    "Compás 5",
+    "Compás 6",
+    "Compás 7",
+    "Compás 8"
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "sha256": "ef45ddaa66c4f752710c6a816e769fc56c5ee7484cbf8e76f1229e2356ef1d40",
+  "duration": 34.001995,
+  "times": [
+    0.0,
+    4.0,
+    8.0,
+    12.0,
+    16.0,
+    20.0,
+    24.0,
+    28.0
+  ],
+  "first": 1,
+  "key": "ch-dancla-op-86-no2-der-freischutz",
+  "section": "Obra completa",
+  "part": "Violín",
+  "mode": "Parte sola",
+  "tempo": "",
+  "layout": "",
+  "labels": [
+    "Compás 1",
+    "Compás 2",
+    "Compás 3",
+    "Compás 4",
+    "Compás 5",
+    "Compás 6",
+    "Compás 7",
+    "Compás 8"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "sha256": "a466a919b963f588ef4e6b879c45ad0e31b9503dcc426b123f98f03c4c4734d1",
+  "duration": 15.916667,
+  "times": [
+    0.0,
+    1.0,
+    5.0,
+    9.0
+  ],
+  "first": 1,
+  "key": "ejemplo-de-digitacion-para-violin",
+  "section": "Obra completa",
+  "part": "Violín",
+  "mode": "Parte sola",
+  "tempo": "",
+  "layout": "",
+  "labels": [
+    "Anacrusa",
+    "Compás 1",
+    "Compás 2",
+    "Compás 3"
+  ]
+}

@@ -436,6 +436,14 @@ los reproduce desde un commit concreto de GitHub. Tras verificar y subir los
 archivos públicos, sigue el apartado «Vídeos de lectura» del README de Sites
 para actualizar los enlaces. Las copias del Mac funcionan sin conexión.
 
+Las ediciones sin vídeo previo usan el identificador de su ficha como
+nombre de archivo en esa misma carpeta. El MP4 y su mapa de compases se
+acompañan, cuando corresponde, del MP3, el WAV y el MIDI de estudio.
+El catálogo público fija una revisión de GitHub por edición. Para una
+obra con varias ediciones, comprueba el identificador y la fuente de
+cada una antes de añadir sus medios. La carpeta de la biblioteca local
+queda fuera de ambos repositorios.
+
 Usa frecuencia de imagen constante y comprueba la duración de cada compás
 con la claqueta y el mapa de tempo. En los tramos regulares conviene usar un
 número entero de fotogramas por compás. El cambio de sistema debe coincidir

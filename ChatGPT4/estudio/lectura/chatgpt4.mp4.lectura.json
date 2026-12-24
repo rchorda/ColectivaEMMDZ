@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "sha256": "ef63c2c4efdc41b56bb7e06e49ff211d3f989843d2d3823c2b7cf653999516a6",
+  "duration": 10.916667,
+  "times": [
+    0.0,
+    4.0
+  ],
+  "first": 1,
+  "key": "chatgpt4",
+  "section": "Obra completa",
+  "part": "Partitura general",
+  "mode": "Conjunto completo",
+  "tempo": "",
+  "layout": "",
+  "labels": [
+    "Compás 1",
+    "Compás 2"
+  ]
+}
