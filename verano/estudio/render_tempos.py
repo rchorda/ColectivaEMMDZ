@@ -63,6 +63,7 @@ def render(name, source_bpm, bpm, suffix):
         shutil.copy2(ly, folder / ly.name)
         shutil.copy2(pdf, folder / pdf.name)
         shutil.copy2(video, folder / 'out' / video.name)
+        shutil.copy2(video.with_suffix(".mp4.lectura.json"), folder / 'out' / (video.name + ".lectura.json"))
         print(f'{stem}: negra = {bpm}, {len(events)} eventos MIDI coincidentes, '
               f'12 golpes de claqueta, MP4 {media["format"]["duration"]} s', flush=True)
 

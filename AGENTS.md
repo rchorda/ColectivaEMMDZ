@@ -29,6 +29,11 @@ el archivo, indícalo expresamente antes de darla por archivada.
 
 # Vídeos de lectura
 
+Para todas las obras, aplica el [flujo de vídeo de estudio](skills/lilypond-estudio/references/renderizado.md#vídeos-de-lectura-y-catálogo-local).
+Usa el formato de *murmures* C y añade cada MP4 con sus marcas de compás al
+reproductor común de Entre cuerdas mediante el importador local. Conserva los
+vídeos anteriores. Esta preferencia incluye la general y las partichelas.
+
 En los nuevos vídeos prueba primero la lectura con dos sistemas fijos
 alternos de `render_doble_sistema.py`. Anticipa en gris la línea siguiente
 y actívala en la misma posición, también al cambiar de página. Verifica

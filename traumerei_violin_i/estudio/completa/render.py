@@ -5,6 +5,7 @@ import argparse
 from fractions import Fraction
 from pathlib import Path
 import re
+import sys
 from runpy import run_path
 from tempfile import TemporaryDirectory
 
@@ -13,6 +14,7 @@ ROOT = HERE.parents[2]
 REFERENCE = HERE / "traumerei-estudio-72.ly"
 ORIGINAL = HERE.parents[1] / "traumerei_violin_i.midi"
 TEMPOS = (36, 54, 72)
+sys.path.insert(0, str(ROOT))
 shared = run_path(str(ROOT / "render_compas_activo.py"))
 click = run_path(str(ROOT / "celtic_carol/estudio/render_tempos.py"))["count_in"]
 midi_events, render_video, run = (shared[key] for key in ("midi_events", "render_video", "run"))

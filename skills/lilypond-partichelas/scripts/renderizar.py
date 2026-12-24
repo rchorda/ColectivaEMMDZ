@@ -53,6 +53,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "skills/lilypond-desde-audio/scripts"))
 from flujo import eventos
 import render_doble_sistema as doble
+from render_lectura import frame_grid, install, sha256, sidecar, write_map
 from render_compas_activo import raster_staff_lines, raster_barline
 
 FPS, DPI, MARGIN = 30, 310, 9
@@ -60,7 +61,7 @@ W, H, X = doble.WIDTH, doble.HEIGHT, doble.MARGIN
 Y, GAP, HEIGHT = 170, 443, 344
 WIDTH = W - 2*X
 STEP = DPI * 20 / (4 * 72.27)
-BAND, ACCENT, MUTED = "#133c3b", "#087866", "#647974"
+ACCENT, MUTED = doble.ACCENT, doble.MUTED
 PAPER, INK = doble.PAPER, doble.INK
 
 
@@ -273,20 +274,18 @@ def text(draw, x, y, label, size, color, width, face="Arial", anchor="lm"):
 def frames(folder, cfg, part, lines):
     template = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(template)
-    d.rectangle((0, 0, W, 98), BAND)
-    text(d, X, 46, cfg["titulo"], 51, PAPER, 705, "Georgia")
-    text(d, 801, 49, cfg["autor"], 31, "#c8e3dc", 522)
-    text(d, W-X, 49, part["nombre"], 37, PAPER, 497, "Arial Bold", "rm")
     d.line((X, 540, W-X, 540), doble.RULE, 2)
-    d.rectangle((0, 980, W, H), BAND)
     tempo = "Tempo variable" if "tiempos" in cfg else f'Negra = {cfg["bpm"]:g}'
     nums = cfg.get("numeradores",[cfg["numerador"]]*cfg["compases"])
     for j, current in enumerate(lines):
         for n in range(current.start, current.stop):
             frame = template.copy()
             d = ImageDraw.Draw(frame)
-            text(d, W-X, 1026, f'{nums[n-1]}/{cfg["denominador"]}    ·    {tempo}',
-                 30, PAPER, 470, anchor="rm")
+            strip = doble.bands(W, 100, 100, cfg["titulo"], cfg["autor"], part["nombre"],
+                f'Compás {n} de {cfg["compases"]}', cfg.get("album",""),
+                f'{nums[n-1]}/{cfg["denominador"]}    ·    {tempo}', n/cfg["compases"])
+            frame.paste(strip.crop((0,0,W,100)),(0,0))
+            frame.paste(strip.crop((0,100,W,200)),(0,H-100))
             first = max(0, min(j, len(lines)-2))
             for k in range(first, min(first+2, len(lines))):
                 line = lines[k]
@@ -305,14 +304,11 @@ def frames(folder, cfg, part, lines):
                     # La máscara conserva la tinta de notas, matices y digitaciones.
                     box = line.boxes[n]
                     panel = Image.new("RGB", line.active.size, PAPER)
-                    ImageDraw.Draw(panel).rounded_rectangle(box, 14, "#ddf4e9")
+                    ImageDraw.Draw(panel).rounded_rectangle(box, 14, doble.MINT)
                     panel.paste(INK, (0, 0, WIDTH, HEIGHT), ImageOps.invert(line.active))
                 else:
                     panel = line.preview
                 frame.paste(panel, (X, y))
-            text(d, X, 1026, f'Compás {n} de {cfg["compases"]}', 32, PAPER, 470, "Arial Bold")
-            text(d, W//2, 1026, cfg.get("album", ""), 30, "#c8e3dc", 760, "Georgia Italic", "mm")
-            d.rectangle((0, H-7, round(W*n/cfg["compases"]), H), "#6fdbac")
             frame.save(folder/f"c{n}.png", compress_level=1)
 
 
@@ -320,7 +316,7 @@ def timeline(folder, cfg, t, starts, anchors):
     # La lista concat fija las transiciones al fotograma más próximo. El
     # fotograma repetido al final permite mantener la cola del último compás.
     count = round(cfg["duracion"]*FPS)
-    bounds = [0] + [round(a*FPS) for a in t[1:-1]] + [count]
+    bounds = frame_grid([0, *t[1:-1]], cfg["duracion"], FPS)
     sources = ["ffconcat version 1.0"]
     for i, (a, b) in enumerate(pairwise(bounds), 1):
         sources.extend([f"file c{i}.png", f"option framerate {FPS}", f"duration {(b-a)/FPS:.9f}"])
@@ -373,7 +369,7 @@ def chapter_times(data):
 
 def original_suffix(cfg):
     suffix = cfg.get("sufijo_original","_original")
-    require(re.fullmatch(r"[a-zA-Z0-9_-]*",suffix) and suffix != "_estudio",
+    require(re.fullmatch(r"[a-zA-Z0-9_-]*",suffix) and suffix not in ("_estudio","_conjunto","_sin"),
             "El sufijo de la grabación no es válido")
     return suffix
 
@@ -438,6 +434,60 @@ def encode(folder, cfg, part, wavs, chapters):
     return results
 
 
+def combine(work, cfg, selected, suffix):
+    """Acoplar WAV ya sincronizados sin recodificar la imagen ni reconstruir audio."""
+    from render_lectura import render
+    out = work/"out"
+    general = cfg["general"]
+    key = re.sub(r"[^a-z0-9]+", "-", general).strip("-")
+    times = [0, *timing(cfg)[0][1:]]
+    pending = []
+    def add(source, wav, dest, mode, part):
+        if not wav.is_file():
+            raise ValueError(f"Falta {wav}")
+        require(abs(float(probe(wav)["format"]["duration"])-cfg["duracion"]) <= .001,
+                f"Duración distinta. Usa un mapa propio para {wav}")
+        if dest.exists() or sidecar(dest).exists():
+            raise FileExistsError(f"Se conserva {dest}. Usa otra base para la edición.")
+        pending.append((source, wav, dest, mode, part))
+
+    for part in selected:
+        base = part["base"]
+        src = out/f"{base}_estudio.mp4"
+        add(src, out/f"{general}.wav", out/f"{base}_conjunto.mp4", "Conjunto completo", part["nombre"])
+        minus = out/f"{base}_sin.wav"
+        if minus.is_file():
+            add(src, minus, out/f"{base}_sin.mp4", "Sin mi instrumento", part["nombre"])
+    full = out/f"{general}_estudio.mp4"
+    if not selected:
+        add(full, work/cfg["original"], out/f"{general}{suffix}.mp4", "Grabación original", "Partitura general")
+        require(abs(float(probe(out/f"{general}.wav")["format"]["duration"])-cfg["duracion"]) <= .001,
+                "Revisa la duración del conjunto")
+        render(dict(titulo=cfg["titulo"],autor=cfg["autor"],obra=key,parte="Partitura general",
+                    modo="Conjunto completo",fuente=f"{general}.ly",pdf=f"{general}.pdf",
+                    audio=f"out/{general}.wav",salida=f"out/{full.name}",tiempos=times,
+                    pasaje=cfg.get("pasaje","Obra completa"),nota=cfg.get("album","Estudio"),
+                    pentagramas=sum(1+bool(p.get("izquierda")) for p in cfg["partes"]),
+                    tempo="Tempo variable" if "tiempos" in cfg else f'Negra = {cfg["bpm"]:g}'),work)
+    for source, wav, dest, mode, part in pending:
+        meta = json.loads(sidecar(source).read_text())
+        require(meta.get("sha256") == sha256(source) and meta.get("part")==part and meta.get("key")==key
+                and meta.get("times") == [round(round(t*FPS)/FPS,6) for t in times[:-1]],
+                f"Revisa la edición y las marcas de {source}")
+        with tempfile.TemporaryDirectory(dir=out, prefix=".lectura-") as tmp:
+            path = Path(tmp)/dest.name
+            sp.run(["ffmpeg","-v","error","-nostdin","-i",source,"-i",wav,"-map","0:v:0","-map","1:a:0",
+                    "-map_chapters","0","-c:v","copy","-c:a","aac","-b:a","256k","-ar","48000",
+                    "-metadata",f'title={cfg["titulo"]} · {part} · {mode}',"-movflags","+faststart",path],check=True)
+            chapters = chapter_times(probe(source))
+            require(verify(path,cfg["duracion"],chapters)[0] == verify(source,cfg["duracion"],chapters)[0],
+                    f"La imagen difiere de {source}")
+            write_map(path, meta["times"], cfg["duracion"], key=key, part=part, mode=mode,
+                      section=meta["section"])
+            install(path,dest)
+            print(f"OK {dest.name} · {mode}",flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter,
                                      allow_abbrev=False)
@@ -445,28 +495,46 @@ def main():
     parser.add_argument("--parte", action="append", metavar="BASE", help="Procesar solo esta base. Se puede repetir.")
     parser.add_argument("--solo", action="store_true", help="Crear solo el estudio copiando la imagen de un MP4 previo con rótulos neutros.")
     parser.add_argument("--reemplazar", action="store_true", help="Sobrescribir los MP4 de las partes seleccionadas.")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--mezclas", action="store_true", help="Añadir a partes preparadas el conjunto y, si existe BASE_sin.wav, el acompañamiento.")
+    group.add_argument("--general", action="store_true", help="Crear los dos vídeos de la general desde su PDF y los WAV sincronizados.")
     args = parser.parse_args()
+    if (args.mezclas or args.general) and (args.solo or args.reemplazar or (args.general and args.parte)):
+        parser.error("Las mezclas y la general se crean en destinos nuevos, sin --solo ni --reemplazar.")
     cfg = json.loads(args.configuracion.read_text(encoding="utf-8"))
     work = args.configuracion.resolve().parent
     t, starts = timing(cfg)
     out = work/"out"
     require(out.is_dir() and not out.is_symlink(), "Se requiere un directorio out local")
     bases = {p["base"] for p in cfg["partes"]}
-    require(bases and len(bases) == len(cfg["partes"]) and set(args.parte or []) <= bases,
+    require(bases and len(bases) == len(cfg["partes"]) and set(args.parte or []) <= bases
+            and cfg["general"] not in bases and all(re.fullmatch(r"[a-z0-9][a-z0-9_-]*",b)
+                                                   for b in bases | {cfg["general"]}),
             "Se requieren bases únicas y partes conocidas")
     require((work/cfg["incluir"]).is_file(), "No se encuentra la inclusión de música")
     selected = [p for p in cfg["partes"] if not args.parte or p["base"] in args.parte]
     suffix = original_suffix(cfg)
+    if args.mezclas or args.general:
+        return combine(work,cfg,selected if args.mezclas else [],suffix)
+    grid = frame_grid([0, *t[1:-1]], cfg["duracion"], FPS)
+    times = [round(n/FPS, 6) for n in grid[:-1]]
+    key = re.sub(r"[^a-z0-9]+", "-", cfg["general"]).strip("-")
     for p in selected:
         base = p["base"]
         require(base and Path(base).name == base and (work/f"{base}.ly").is_file()
                 and (work/f"{base}.midi").is_file(), f"Falta la fuente o el MIDI de {base}")
         if args.solo:
-            require((out/f"{base}{suffix}.mp4").is_file(), f"Falta el vídeo de referencia de {base}")
+            previous = out/f"{base}{suffix}.mp4"
+            require(previous.is_file() and sidecar(previous).is_file(),
+                    f"Para --solo se necesita un vídeo de lectura con su mapa. Conserva {base} y genera la pareja con otra base.")
+            record = json.loads(sidecar(previous).read_text())
+            require(record.get("sha256") == sha256(previous) and record.get("times") == times
+                    and record.get("part") == p["nombre"] and record.get("key") == key,
+                    f"Revisa el vídeo de referencia y las marcas de {base}")
         if not args.reemplazar:
             for ending in (["_estudio"] if args.solo else ["_estudio",suffix]):
                 dest = out/f"{base}{ending}.mp4"
-                if dest.exists() or dest.is_symlink():
+                if dest.exists() or dest.is_symlink() or sidecar(dest).exists():
                     raise FileExistsError(f"Se conserva {dest}. Usa otra base o --reemplazar tras revisarlo.")
     for p in selected:
         base = p["base"]
@@ -488,12 +556,11 @@ def main():
                 chapters = timeline(folder, cfg, t, starts, anchors)
                 results = encode(folder, cfg, p, wavs, chapters)
             for path in results:
-                path.chmod(0o600)
-                if args.reemplazar:
-                    path.replace(out/path.name)
-                else:
-                    # Evita sobrescribir un fichero creado durante el renderizado.
-                    (out/path.name).hardlink_to(path)
+                mode = "Parte sola" if path.name == f"{base}_estudio.mp4" else "Grabación original"
+                write_map(path, times, cfg["duracion"], key=key, part=p["nombre"], mode=mode,
+                          section=cfg.get("pasaje","Obra completa"))
+            for path in results:
+                install(path, out/path.name, args.reemplazar)
                 count = "1 capítulo" if len(chapters) == 1 else f"{len(chapters)} capítulos"
                 print(f"OK {path.name} · {cfg['duracion']:g} s · {count}", flush=True)
 

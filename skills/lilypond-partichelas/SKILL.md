@@ -1,9 +1,15 @@
 ---
 name: lilypond-partichelas
-description: "Prepara en Entre cuerdas partichelas de estudio a partir de una grabación o de una transcripción de conjunto. Separa las partes, sincroniza cada una con su audio sintetizado y con el original, genera las parejas de MP4 y actualiza el catálogo local conservando las versiones previas."
+description: "Prepara partichelas de estudio y partitura general en Entre cuerdas. Genera vídeos de lectura con parte sola, conjunto, acompañamiento y grabación original según las pistas disponibles. Agrupa todas las variantes en el reproductor local conservando los vídeos previos."
 ---
 
 # Partichelas de estudio en Entre cuerdas
+
+Para todos los MP4 aplica el [formato y la navegación de Entre cuerdas](../lilypond-estudio/references/renderizado.md#vídeos-de-lectura-y-catálogo-local).
+Cada partichela es un estudio de la obra. La general y las partes comparten
+el selector de obra y pasaje. Completa por defecto el alta local de los
+vídeos de estudio, salvo indicación distinta. Si se piden solo las partituras,
+limita el trabajo a esas salidas.
 
 Trabaja desde la raíz de ColectivaEMMDZ. Aplica la parte solicitada del flujo. Si ya hay partitura, WAV individuales o un vídeo válido, comprueba su correspondencia con la edición antes de reutilizarlos. Evita volver a transcribir una fuente que el usuario quiere conservar. Mantén las obras de uso local fuera de Git y de la salida de Sites. Para una obra privada nueva usa `privadas/<obra>/`. Elige nombres base únicos en todo el catálogo.
 
@@ -54,14 +60,20 @@ s=skills/lilypond-partichelas/scripts
 cfg=privadas/ejemplo/configuracion.json
 python3 "$s/partes.py" "$cfg" --crear-fuentes --sf2 "$BANCO_GM"
 python3 "$s/renderizar.py" "$cfg"
+# Para el conjunto y, si están disponibles, los WAV sin la parte propia
+python3 "$s/renderizar.py" "$cfg" --mezclas
+# Para la partitura general con el conjunto y la grabación original
+python3 "$s/renderizar.py" "$cfg" --general
 python3 "$s/verificar.py" "$cfg"
-python3 "$s/catalogar.py" "$cfg"
+python3 "$s/catalogar.py" "$cfg" --importar-local
 ```
 
 1. [partes.py](scripts/partes.py) genera las fuentes desde la música común con `--crear-fuentes`. Sin esa opción utiliza las fuentes existentes. Coteja ataques y duraciones de las partes frente a la general. Genera WAV de estudio a partir de los MIDI. Si los WAV ya están preparados, omite esta etapa. Revisa cualquier diferencia antes de usar `--reemplazar`.
-2. [renderizar.py](scripts/renderizar.py) graba dos sistemas alternos fijos y anticipa el siguiente en gris. Admite `--parte BASE` y `compases_por_sistema`. Comparte la imagen en los dos MP4 y compara los flujos y capítulos. Si la imagen anterior ya está sincronizada y sus rótulos sirven para ambos audios, añade `--solo`. Se copia la pista de vídeo con sus capítulos y se añade el WAV individual en un MP4 nuevo. Configura `sufijo_original` si la toma previa lleva otro sufijo. Si sus rótulos nombran la grabación, genera la imagen del estudio con el renderizador de esa edición y conserva el vídeo anterior.
+2. [renderizar.py](scripts/renderizar.py) genera la pareja individual y original. Admite `--parte BASE` y `compases_por_sistema`. Los dos vídeos comparten imagen, cursor y capítulos. Cada uno tiene su propio `.mp4.lectura.json`. Usa `--solo` únicamente con una imagen de lectura ya comprobada y su mapa de la misma edición. Configura `sufijo_original` si procede.
+   - Ejecuta `--mezclas` para añadir el conjunto con `out/GENERAL.wav` a las partes preparadas. Si existe `out/BASE_sin.wav` sincronizado, añade también «Sin mi instrumento». Comprueba que realmente se ha omitido esa voz.
+   - Para la general, `--general` usa el PDF y el LilyPond de la general, el WAV de conjunto y la referencia. Comprueba previamente que coinciden sus compases y ataques. Si la grabación sigue otro tempo, genera cada interpretación con sus propios tiempos según el flujo común. Si falta alguna pista o solo se solicita una modalidad, usa ese mismo flujo para las disponibles.
 3. [verificar.py](scripts/verificar.py) integra la pista de tempo del MIDI y contrasta cada compás con el mapa. LilyPond puede redondear las negras por minuto. El generador corrige el tempo MIDI en microsegundos antes de sintetizar. Comprueba los MIDI generados con el script, ya que una recompilación directa puede reintroducir la deriva. El verificador también compara los dos MP4 completos con sus WAV y mide el retardo en el segundo de más energía de cada canal.
-4. [catalogar.py](scripts/catalogar.py) escribe `estudio/segments.json`. Revisa las ediciones, la categoría Estudios para las partichelas, la primera entrada, los vídeos anteriores y los ejercicios de la general. Con el catálogo local inicializado y cuando se haya pedido el alta, repite el comando con `--importar-local`. El alta directa se limita a `privadas/<obra>/`. Para una obra anterior en otra ubicación usa el importador de Entre cuerdas con `--local --work` por edición. Una ficha pública de escucha sigue el [flujo independiente de Sites](../../README.md#catálogo-de-sites).
+4. [catalogar.py](scripts/catalogar.py) prepara `estudio/segments.json`, comprueba las parejas de todas las partes y reconoce las mezclas y generales con sus mapas. Con `--importar-local` incorpora primero la general y después sus partes en `privadas/<obra>/`. En una biblioteca nueva ejecuta primero el comando sin ese indicador y luego la importación completa con `--local`. En otra ubicación o si solo se entregan algunas variantes, conserva el manifiesto y usa el [alta por edición](../lilypond-estudio/references/renderizado.md#alta-y-comprobación). La ficha pública de escucha sigue el [flujo independiente de Sites](../../README.md#catálogo-de-sites).
 
 ## Comprobar antes de entregar
 

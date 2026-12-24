@@ -5,7 +5,6 @@ import argparse
 from collections import defaultdict
 from fractions import Fraction
 from itertools import accumulate, pairwise
-import json
 from pathlib import Path
 from shutil import copy2
 import re
@@ -18,7 +17,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent
 midi_events = run_path(str(ROOT / "celtic_carol/estudio/render_tempos.py"))["midi_events"]
-FPS = 15
 # Comienzo de cada sistema y límite exclusivo de la última línea de cada página.
 SYSTEMS = {
     "celtic-carol": (
@@ -242,6 +240,8 @@ def segment_layout(source, svg_pages):
 def render_video(work, source, pdf, midi, audio, output, *, segment=False, playback=None,
                  book=None, staves=1, include_dir=None, lines=2, intermezzo_part=None):
     """Graba los resaltados en orden musical. playback termina en (None, negra_final)."""
+    import render_doble_sistema as doble
+    from render_lectura import encode, page_order, systems_from_page
     events, tempos = midi_events(midi)
     if not tempos or tempos[0][0] != 0:
         raise ValueError(f"Falta el tempo inicial de {midi.name}")
@@ -254,12 +254,36 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
         includes = ["-I", source.parent]
         if include_dir:
             includes.extend(["-I", include_dir])
-        run("lilypond", *includes, "-dbackend=svg", "-dno-point-and-click", "-o", folder / "mapa", source)
+        reading_source = source
+        if segment:
+            # Una copia temporal con la misma música y anchura deja aire alrededor
+            # de las miniaturas que se solapan verticalmente en la hoja impresa.
+            text = source.read_text()
+            if r"\score" in text:
+                paper = r"""
+\paper {
+  paper-height = 360\mm
+  bookTitleMarkup = ##f
+  scoreTitleMarkup = ##f
+  print-page-number = ##f
+  system-system-spacing.minimum-distance = #30
+  score-markup-spacing.padding = #12
+  score-markup-spacing.minimum-distance = #27
+  markup-system-spacing.minimum-distance = #27
+}
+"""
+                reading_source = folder / "lectura.ly"
+                reading_source.write_text(text.replace(r"\score",paper+r"\score",1))
+                run("lilypond", *includes, "-dno-point-and-click", "-o", folder/"lectura", reading_source)
+                if midi_events(folder / "lectura.midi")[0] != events:
+                    raise ValueError(f"La copia de lectura de {source.name} ha cambiado el contenido musical")
+                pdf = folder/"lectura.pdf"
+        run("lilypond", *includes, "-dbackend=svg", "-dno-point-and-click", "-o", folder/"mapa", reading_source)
         alternating = (work == "verano" or intermezzo_part) and not segment and not explicit_playback and staves == 1
         dpi = "288" if alternating else "200"
         run("pdftoppm", "-r", dpi, "-png", pdf, folder / "pagina")
         pdf_pages = sorted(folder.glob("pagina-*.png"))
-        svg_pages = sorted(folder.glob("mapa*.svg"))
+        svg_pages = sorted(folder.glob("mapa*.svg"), key=page_order)
         if book:
             prefix = f"mapa-{re.escape(book)}"
             svg_pages = [path for path in svg_pages if re.fullmatch(prefix + r"(?:-\d+)?", path.stem)]
@@ -290,49 +314,66 @@ def render_video(work, source, pdf, midi, audio, output, *, segment=False, playb
         if not 0 <= score_end - last_event < 6 or not 0 < duration - score_end < 8:
             raise ValueError(f"El audio y el mapa de compases no coinciden para {source.name}")
 
+        order = [n for n, _ in playback[:-1]]
+        times = [float(seconds_at(t, tempos)) for _, t in playback[:-1]]
+        entry = segment or order[0] == 0
+        first = order[int(entry)]
+        labels = None
+        if work == "intermezzo" and not segment:
+            first = 1
+            labels = [f"Introducción {n+4} de 4" if n <= 0 else f"Compás {n} de 48" for n in order]
+        elif work == "traumerei" and not segment:
+            labels = (["Anacrusa"] + [f"Compás {n} · {k}.ª vuelta" for k in (1, 2) for n in range(1,9)]
+                      + [f"Compás {n} de 24" for n in range(9,25)])
+        elif len(set(order)) != len(order):
+            labels = [f"Compás {n} · pasada {i+1}" for i,n in enumerate(order[int(entry):])]
+        if labels and len(labels) != len(order)-int(entry):
+            raise ValueError("Revisa las etiquetas musicales del recorrido")
         if intermezzo_part:
-            from render_doble_sistema import intermezzo_frames
-            frame_files = intermezzo_frames(folder, pdf_pages[0], svg_pages[0], layout[0],
-                                            round(60_000_000 / tempos[0][1]), lines,
-                                            intermezzo_part == 'general')
+            frame_files = doble.intermezzo_frames(folder, pdf_pages[0], svg_pages[0], layout[0],
+                                                    round(60_000_000 / tempos[0][1]), lines,
+                                                    intermezzo_part == 'general')
+            files = [frame_files[n] for n in order]
         elif alternating:
-            from render_doble_sistema import verano_frames
             bpm = round(60_000_000 / tempos[0][1])
-            frame_files = verano_frames(folder, pdf_pages, svg_pages, layout, MULTIRESTS[work], bpm, lines)
+            frame_files = doble.verano_frames(folder, pdf_pages, svg_pages, layout, MULTIRESTS[work], bpm, lines)
+            files = [frame_files[n] for n in order]
         else:
-            frame_files = {}
-            for image_path, svg, systems in zip(pdf_pages, svg_pages, layout):
-                with Image.open(image_path) as raw:
-                    page = raw.convert("RGBA")
-                for bar, coords, label in measure_regions(
-                        work, svg, page, systems, segment=segment or explicit_playback, join_gap=join_gap,
-                        staves=staves):
-                    filename = f"compas-{bar:03}.png"
-                    mark_measure(page, coords, bar, label).save(folder / filename, compress_level=1)
-                    frame_files[bar] = filename
-        frames = ["ffconcat version 1.0"]
-        for (bar, start_at), (next_bar, end_at) in pairwise(playback):
-            filename = frame_files[bar]
-            start = seconds_at(start_at, tempos)
-            end = duration if next_bar is None else seconds_at(end_at, tempos)
-            frames.extend((f"file '{filename}'", "option framerate 1000", f"duration {float(end-start):.6f}"))
-        frames.extend((f"file '{filename}'", "option framerate 1000"))
-        concat = folder / "marcas.txt"
-        concat.write_text("\n".join(frames) + "\n")
-        staged = folder / output.name
+            systems = []
+            extras = [] if segment and "esquemaDigitacion" in source.read_text() else None
+            rests = () if segment or explicit_playback else MULTIRESTS[work]
+            for i, (png,svg,starts) in enumerate(zip(pdf_pages,svg_pages,layout,strict=True),1):
+                systems.extend(systems_from_page(i,png,svg,starts,staves=staves,rests=rests,gap=join_gap,
+                                                 headless=segment and reading_source != source,
+                                                 extras=extras if i == len(pdf_pages) else None))
+            text = source.read_text()
+            def header(field, default):
+                match = re.search(r'\b' + field + r'\s*=\s*"([^"]+)"', text)
+                return match[1].strip() if match else default
+            part = header("instrument",header("subtitle","Estudio").split("·")[0].strip())
+            if book:
+                part = {"violin-i":"Violín I", "violin-ii":"Violín II", "cuarteto":"Partitura general"}.get(book,book)
+            captions = (["Entrada"] if entry else []) + (labels or [f"Compás {n}" for n in order[int(entry):]])
+            timings = []
+            for _, beat_at in playback[:-1]:
+                rate = next(rate for tick,rate in reversed(tempos) if tick <= beat_at)
+                dotted = work == "celtic-carol" or bool(re.search(r'\\tempo\s+(?:"[^"]*"\s+)?4\.\s*=', text))
+                unit = "Negra con puntillo" if dotted else "Negra"
+                bpm = (40_000_000 if dotted else 60_000_000) / rate
+                timings.append(f"{unit} = {round(bpm,1):g}")
+            hints = ["Estudio"] * len(order)
+            if entry:
+                hints[0] = "Preparación"
+            for j,bar in enumerate(order):
+                for start,end in rests:
+                    if start <= bar <= end:
+                        hints[j] = f"Silencio {bar-start+1} de {end-start+1}"
+            files = doble.reading_frames(systems, folder, order, title=header("title",work),
+                                          composer=header("composer",""), part=part, labels=captions,
+                                          tempos=timings, hints=hints, lines=lines, extra=extras[0] if extras else None)
         print(f"Codificando {output.name} · {len(pdf_pages)} páginas · {duration:.2f} s", flush=True)
-        run("ffmpeg", "-nostdin", "-v", "error", "-f", "concat", "-safe", "0", "-i", concat,
-            "-i", audio, "-map", "0:v:0", "-map", "1:a:0",
-            "-vf", f"fps={24 if alternating else FPS},crop=trunc(iw/2)*2:trunc(ih/2)*2",
-            "-t", str(duration), "-c:v", "libx264", "-preset", "veryfast", "-threads", "4",
-            *(["-crf", "15"] if lines == 4 else []),
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", staged)
-        metadata = json.loads(run("ffprobe", "-v", "error", "-show_entries",
-                                  "stream=codec_type,duration", "-of", "json", staged))
-        tracks = {track["codec_type"]: float(track["duration"]) for track in metadata["streams"]}
-        if set(tracks) != {"audio", "video"} or any(abs(track - duration) > .12 for track in tracks.values()):
-            raise ValueError(f"Pistas o duración inesperadas: {staged.name}")
-        staged.replace(output)
+        encode(folder, files, times, duration, audio, output, entry=entry, first=first,
+               labels=labels, replace=True)
     print(f"Verificado {output.name} · {output.stat().st_size / 1_000_000:.2f} MB", flush=True)
 
 
@@ -368,7 +409,7 @@ def render_edition(work, bpm, lines=2):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("obra", choices=TEMPOS)
+    parser.add_argument("obra", help="Identificador de la obra o del segmento")
     parser.add_argument("bpm", nargs="*", type=int)
     parser.add_argument("--lineas", type=int, choices=(2, 4), help="Líneas simultáneas de Verano completo")
     parser.add_argument("--segmento", nargs=5, type=lambda value: Path(value).resolve(),
@@ -383,6 +424,8 @@ def main():
             parser.error("El tempo del segmento se toma de su MIDI")
         render_video(args.obra, *args.segmento, segment=True, include_dir=args.include_dir)
         return
+    if args.obra not in TEMPOS:
+        parser.error("Para otra obra usa --segmento o render_lectura.py con sus tiempos")
     if set(args.bpm) - set(TEMPOS[args.obra]):
         parser.error(f"Tempos disponibles para {args.obra}: {TEMPOS[args.obra]}")
     for bpm in dict.fromkeys(args.bpm or TEMPOS[args.obra]):

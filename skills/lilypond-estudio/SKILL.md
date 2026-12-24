@@ -1,6 +1,6 @@
 ---
 name: lilypond-estudio
-description: "Prepara segmentos de estudio de partituras LilyPond con claqueta de entrada y salidas PDF, MIDI, WAV y MP4. Úsala para extraer compases, añadir digitaciones, generar esquemas de posiciones o marcar cambios de posición en copias de estudio de violín, o regenerar sus materiales en ColectivaEMMDZ y proyectos con un flujo equivalente."
+description: "Prepara segmentos de estudio, digitaciones, esquemas y cambios de posición con LilyPond. Genera PDF, MIDI, WAV y vídeos de estudio sincronizados de obras completas o pasajes de cualquier instrumento. En ColectivaEMMDZ incorpora los MP4 al reproductor común del catálogo local Entre cuerdas."
 ---
 
 # LilyPond: segmentos de estudio
@@ -17,7 +17,8 @@ Cuando recibas nuevas imágenes para el estudio, consérvalas y añádelas al
 material de la edición según [Imágenes de referencia](../../README.md#imágenes-de-referencia).
 
 - Localiza la raíz del proyecto y lee su README y las instrucciones aplicables.
-  En ColectivaEMMDZ reutiliza `render_lib.sh`, `render_wav.sh` y `render_mp4.sh`.
+  En ColectivaEMMDZ reutiliza `render_lib.sh` y `render_wav.sh` para el audio.
+  Para vídeo usa el [flujo de lectura sincronizada](references/renderizado.md).
 - Inspecciona el `.ly`, sus inclusiones y las voces de tempo/MIDI. La selección
   se refiere a la numeración musical, no a líneas ni a posiciones de texto.
 - Respeta los límites indicados. La convención de este flujo es `[inicio, fin)`:
@@ -98,11 +99,18 @@ helper reutilizable solo cuando el alcance y la estructura lo permitan.
 
 ## PDF, WAV y MP4
 
-Lee [references/renderizado.md](references/renderizado.md) cuando vayas a
-generar archivos. Contiene los comandos existentes y las precauciones de
-sincronización. PDF, audio y vídeo deben representar la misma entrada y
-selección musical. No prometas seguimiento por notas con un vídeo que solo
-muestra páginas.
+Lee [Renderizado y alta local](references/renderizado.md) al generar archivos.
+Para cualquier vídeo de estudio de Entre cuerdas, aplica por defecto el formato
+de *murmures* C y completa el alta local, salvo indicación distinta de Ramón.
+Incluye partituras generales, partichelas, fragmentos, distintas velocidades y
+regeneraciones. Usa 16:9, cabecera y pie verdes, compás en menta y anticipo
+gris en posiciones fijas. Para conjuntos usa también
+[lilypond-partichelas](../lilypond-partichelas/SKILL.md).
+
+Guarda el mapa de compases junto al MP4. Añade el vídeo al manifiesto de
+la obra e importa con `--local`. Conserva las versiones, los enlaces y los
+audios anteriores. Mantén las obras privadas en el equipo. Si solo se pide
+un PDF, audio o revisión, respeta ese alcance.
 
 ## Comprobación y entrega
 
@@ -113,7 +121,9 @@ muestra páginas.
 - Comprueba en MIDI/WAV el tempo, los límites, la duración y el desplazamiento
   causado por la claqueta. Escucha si tienes reproducción accesible; distingue
   esa comprobación de medir el archivo. Verifica con `ffprobe` las pistas y
-  duración del MP4, y revisa un fotograma de cada página relevante.
+  duración del MP4, y revisa un fotograma de cada página relevante. Comprueba
+  en **Vídeos** los saltos de compás y el cambio de parte, audio y tempo que
+  correspondan. Incluye el enlace directo de la biblioteca local en la entrega.
 - Entrega enlaces a los archivos y resume lo comprobado y cualquier limitación.
   Si falta una dependencia, identifica qué salida queda pendiente; no declares
   comprobados resultados no generados. No publiques en Sites por generar un

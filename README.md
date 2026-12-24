@@ -198,10 +198,21 @@ El enlace `.agents/skills/lilypond-desde-audio` apunta a
 
 La skill [lilypond-partichelas](skills/lilypond-partichelas/SKILL.md) enlaza la
 transcripción por voces con la preparación de las partes y sus vídeos.
-Cada partichela puede escucharse con su propia síntesis o con la grabación
-de referencia. Las dos versiones comparten la imagen y la posición musical.
+El [flujo común de vídeo y alta local](skills/lilypond-estudio/references/renderizado.md#vídeos-de-lectura-y-catálogo-local)
+se aplica a las generales, partichelas y fragmentos de todas las obras.
+Cada vídeo usa el formato 16:9 de *murmures* C, la cabecera y el pie verdes,
+el compás en menta y el anticipo gris del sistema siguiente. Las partichelas
+ofrecen la parte sola, el conjunto, el acompañamiento sin el instrumento propio
+y la grabación de referencia según las pistas disponibles.
 El manifiesto agrupa las partes en el índice de estudio de la general y las
 clasifica como Estudios en la biblioteca local.
+
+Guarda junto a cada MP4 su mapa `*.mp4.lectura.json`. El importador con
+`--local` valida la huella y las marcas y añade cada variante a **Vídeos**.
+El reproductor agrupa las variantes por obra y permite cambiar de mezcla sin
+perder el compás. Las altas nuevas funcionan con independencia del índice
+histórico y se conservan al actualizar otras fichas. Para la misma obra usa
+una ruta nueva cuando ya exista un vídeo distinto.
 
 > Usa $lilypond-partichelas para preparar este pasaje con sus partes,
 > los vídeos de estudio individuales y la grabación. Conserva los vídeos

@@ -12,34 +12,50 @@ from renderizar import ROOT, timing, eventos, require, probe, original_suffix, b
 SCRIPTS = ROOT/"sites/entre-cuerdas/scripts"
 sys.path.insert(0,str(SCRIPTS))
 from catalog_scope import score_key, public_sources
+from local_reading import read_marks, reading_index
+from render_lectura import sidecar
+
+
+def versions(owner, work, cfg, base, part, descriptions):
+    """Mantener identificadores y sufijos previos. Añadir solo variantes comprobadas."""
+    options = owner.setdefault("videoVersions", [])
+    if not any(v["suffix"] == "" for v in options+descriptions) and (work/f"out/{base}.mp4").is_file():
+        options.append(dict(id="anterior",label="Versión anterior",suffix=""))
+    managed = []
+    for spec in descriptions:
+        suffix = spec["suffix"]
+        path = work/f"out/{base}{suffix}.mp4"
+        marks = read_marks(path)
+        key = score_key(Path(cfg["general"]+".ly"))
+        require(marks and marks.get("key")==key and marks.get("part")==part and
+                marks.get("mode")==spec["label"] and len(marks["times"])==cfg["compases"]
+                and marks.get("section")==cfg.get("pasaje","Obra completa"),
+                f"Falta el mapa de lectura o pertenece a otra edición: {path.name}")
+        v = next((v for v in options if v["suffix"]==suffix),None)
+        if not v:
+            require(not any(o["id"]==spec["id"] for o in options),f"Revisar el identificador de {path.name}")
+            v = spec
+        managed.append(v)
+    owner["videoVersions"] = managed+[o for o in options if o not in managed]
+    owner.setdefault("videoVersionsLegend", "Audio del vídeo")
+    return managed
 
 
 def add_part(manifest, cfg, p, work):
     base = p["base"]
     part = manifest["editions"].setdefault(base+".ly",{})
-    part.update(category="Estudios",downloadBase="local",videoVersionsLegend="Audio del vídeo")
-    options = part.setdefault("videoVersions",[])
-    require(not any(v.get("suffix")=="" for v in options) or (work/f"out/{base}.mp4").is_file(),
-            f"Falta el vídeo previo de {base}")
-    original = original_suffix(cfg)
-    if original and not any(v.get("suffix")=="" for v in options) and (work/f"out/{base}.mp4").is_file():
-        options.append(dict(id="anterior",label="Versión anterior",suffix=""))
-    descriptions = [("solo","Parte sola","_estudio"),("original","Grabación original",original)]
-    managed = []
-    for key,label,suffix in descriptions:
-        v = next((v for v in options if v["suffix"]==suffix),None)
-        if not v:
-            require(not any(o["id"]==key for o in options),f"Revisar el identificador {key} en {base}")
-            v = dict(id=key,label=label,suffix=suffix)
-            options.append(v)
-        managed.append(v)
-    # Las dos variantes de la partichela se presentan juntas. Se respetan las anteriores.
-    part["videoVersions"] = managed+[o for o in options if o not in managed]
+    part.update(category="Estudios",downloadBase="local")
+    descriptions = [dict(id="solo",label="Parte sola",suffix="_estudio")]
+    for key,label in (("conjunto","Conjunto completo"),("sin","Sin mi instrumento")):
+        if sidecar(work/f"out/{base}_{key}.mp4").is_file():
+            descriptions.append(dict(id=key,label=label,suffix="_"+key))
+    descriptions.append(dict(id="original",label="Grabación original",suffix=original_suffix(cfg)))
+    managed = versions(part,work,cfg,base,p["nombre"],descriptions)
     files = {"source":base+".ly","pdf":base+".pdf","midi":base+".midi","wav":f"out/{base}.wav"}
     dotted = cfg["denominador"] == 8 and cfg["numerador"] in (6,9,12)
     tempo = dict(unit="Negra con puntillo" if dotted else "Negra",
                  bpm=round(cfg["bpm"]/1.5) if dotted else cfg["bpm"])
-    prefix = "Tempo variable" if "tiempos" in cfg else str(tempo["bpm"])
+    prefix = "Partichela"
     videos = [dict(ratio=1,label=f'{prefix} · {v["label"]}',path=f'out/{base}{v["suffix"]}.mp4')
               for v in managed]
     for f in [*files.values(),*(v["path"] for v in videos)]:
@@ -68,10 +84,10 @@ def add_part(manifest, cfg, p, work):
         segments.append(item)
     else:
         require(item.get("files")==files and item.get("folder")==".." and
-                all(v.get("path") in {x["path"] for x in videos} for v in item["videos"]),
+                all(v.get("path") for v in item["videos"]),
                 f"El ejercicio {sid} contiene otros materiales")
         previous = {v["path"]:v for v in item["videos"]}
-        videos = [previous.get(v["path"],v) for v in videos]
+        videos = [previous.pop(v["path"],v) for v in videos] + list(previous.values())
     item.update(folder="..",part=p["nombre"],startBar=1,endBarExclusive=total+1,
                 meter=" · ".join(f'{n}/{cfg["denominador"]}' for n in dict.fromkeys(cfg.get("numeradores",[cfg["numerador"]]))),
                 tempo=tempo,countIn=False,preparation=f"Sin claqueta. {cue}",
@@ -112,6 +128,11 @@ def create(path,import_local):
         require(re.fullmatch(r"https://www\.youtube\.com/watch\?v=[\w-]{11}",c["officialUrl"]),
                 "El enlace verificado debe ser directo")
         manifest.setdefault("officialUrl",c["officialUrl"])
+    full = [dict(id="conjunto",label="Conjunto completo",suffix="_estudio"),
+            dict(id="original",label="Grabación original",suffix=original_suffix(c))]
+    available = [v for v in full if sidecar(work/f'out/{general}{v["suffix"]}.mp4').is_file()]
+    if available:
+        versions(manifest,work,c,general,"Partitura general",available)
     for part in c["partes"]:
         add_part(manifest,c,part,work)
     with tempfile.NamedTemporaryFile("w",dir=folder,delete=False,encoding="utf-8") as tmp:
@@ -119,11 +140,15 @@ def create(path,import_local):
     Path(tmp.name).replace(file)
     print(file)
     if import_local:
-        for key in ids:
+        for key in [ids[-1],*ids[:-1]]:
             sp.run([sys.executable,"-B",SCRIPTS/"sync-library.py","--local","--work",key],
                    cwd=ROOT,check=True)
         items = json.loads(current.read_text())
         scores = {s["id"]:s for s in items["scores"]}
+        index = reading_index(current.parent, items)
+        for key in ids:
+            for url in scores[key].get("localReading", {}):
+                require(index.get(url,{}).get("key")==ids[-1],f"Falta la lectura en la general: {url}")
         for key in ids[:-1]:
             row = scores[key]
             require(row.get("localOnly") and row["category"]=="Estudios" and len(row["videoVersions"])>=2,

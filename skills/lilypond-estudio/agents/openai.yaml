@@ -1,4 +1,4 @@
 interface:
   display_name: "LilyPond: segmentos de estudio"
-  short_description: "Fragmentos con claqueta, digitación y esquemas de posiciones"
-  default_prompt: "Usa $lilypond-estudio para generar un segmento de Celtic Carol desde el compás 52 hasta el 60, excluido, con un compás de claqueta, PDF, WAV y MP4."
+  short_description: "Pasajes, digitación y vídeos sincronizados en Entre cuerdas"
+  default_prompt: "Usa $lilypond-estudio para preparar este pasaje con claqueta, PDF, WAV y vídeo sincronizado en el catálogo local de Entre cuerdas."

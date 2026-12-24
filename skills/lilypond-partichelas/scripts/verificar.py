@@ -21,7 +21,8 @@ import numpy as np
 from scipy.signal import correlate
 
 sys.dont_write_bytecode = True
-from renderizar import timing, eventos, require, original_suffix, pulsos
+from renderizar import timing, eventos, require, original_suffix, pulsos, FPS
+from render_lectura import frame_grid, sidecar, sha256
 
 RATE = 48000
 
@@ -108,11 +109,30 @@ def main():
     require(parts and len(parts) == len(cfg["partes"]), "Se requieren bases únicas")
     if cfg.get("general"):
         check_midi(path.parent/(cfg["general"]+".midi"), sum(parts.values()), cfg, times)
+    grid = frame_grid([0, *times[1:-1]], cfg["duracion"], FPS)
+    starts = [round(frame/FPS, 6) for frame in grid[:-1]]
+    suffix = original_suffix(cfg)
+
+    def check_video(wav, video, optional=False):
+        if optional and not sidecar(video).is_file():
+            return
+        if sidecar(video).is_file():
+            record = json.loads(sidecar(video).read_text())
+            require(record["times"] == starts and record["sha256"] == sha256(video),
+                    f"Mapa de lectura obsoleto o mal sincronizado en {video.name}")
+        check_audio(wav, video, cfg["duracion"])
+
+    full = cfg.get("general")
+    if full:
+        check_video(out/(full+".wav"), out/(full+"_estudio.mp4"), optional=True)
+        check_video(path.parent/cfg["original"], out/(full+suffix+".mp4"), optional=True)
     for base, staves in parts.items():
         check_midi(path.parent/(base+".midi"), staves, cfg, times)
-        check_audio(out/(base+".wav"), out/(base+"_estudio.mp4"), cfg["duracion"])
-        suffix = original_suffix(cfg)
-        check_audio(path.parent/cfg["original"], out/(base+suffix+".mp4"), cfg["duracion"])
+        check_video(out/(base+".wav"), out/(base+"_estudio.mp4"))
+        check_video(path.parent/cfg["original"], out/(base+suffix+".mp4"))
+        if full:
+            check_video(out/(full+".wav"), out/(base+"_conjunto.mp4"), optional=True)
+        check_video(out/(base+"_sin.wav"), out/(base+"_sin.mp4"), optional=True)
 
 
 if __name__ == "__main__":

@@ -156,11 +156,9 @@ proporcionados a la tarea, sin crear un informe adicional por rutina.
   y ausencia de recortes. El espaciado proporcional estricto puede ignorar el
   espacio de las barras y accidentales; no lo fuerces si provoca colisiones.
   Comprueba de nuevo las alineaciones acordadas cuando cambies ese espaciado.
-- Reutiliza el README, `render_lib.sh`, `render_wav.sh` y `render_mp4.sh`; consulta
-  sus interfaces actuales antes de ejecutar. Desde la raíz, con una fuente lista,
-  `./render_wav.sh obra/obra.ly` compila PDF/MIDI y produce WAV;
-  `./render_mp4.sh obra/obra.ly` genera también el MP4. Genera solo las salidas
-  pedidas y respeta sus rutas; no dupliques scripts de renderizado en la skill.
+- Reutiliza el README y los scripts comunes del repositorio. Desde la raíz,
+  con una fuente lista, `./render_wav.sh obra/obra.ly` compila PDF/MIDI y
+  produce WAV. Genera solo las salidas pedidas y respeta sus rutas.
 - Conserva el tempo y su unidad: negra = 120 no equivale a negra con puntillo = 120.
   Si el original no da cifra metronómica, declara cualquier cifra elegida para
   reproducción como orientativa. Comprueba ambos extremos de cambios como
@@ -171,7 +169,10 @@ proporcionados a la tarea, sin crear un informe adicional por rutina.
 - Los scripts normalizan el WAV a −3 dBFS con ganancia uniforme. Esto conserva
   contrastes existentes; no crea por sí mismo un crescendo ni acentúa diferencias
   dinámicas. No normalices cada nota o fragmento por separado.
-- El MP4 es un pase de páginas. Sin tiempos explícitos, el script reparte la
+- Para cualquier vídeo de estudio en Entre cuerdas sigue el
+  [flujo de lectura y alta local](../lilypond-estudio/references/renderizado.md#vídeos-de-lectura-y-catálogo-local).
+  Reserva `render_mp4.sh` para un pase de páginas solicitado expresamente.
+  Sin tiempos explícitos, ese script reparte la
   duración por igual; calcula los tiempos musicales reales de cada página cuando
   se requiera sincronización y pásalos mediante `T`, según el README. Considera
   cambios de tempo y la cola del audio. No prometas un cursor por notas.
